@@ -1,0 +1,1 @@
+Producteur/consommateur Kafka pour les événements d'offres. Configuration à définir.

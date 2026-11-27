@@ -1,0 +1,1 @@
+Organisation logique des tables Delta Lake : Bronze (brut), Silver (nettoyé), Gold (agrégé).

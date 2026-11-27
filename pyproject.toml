@@ -1,0 +1,16 @@
+[tool.poetry]
+name = "smart-cv-analyzer"
+version = "0.1.0"
+description = "Smart CV Analyzer project workspace"
+authors = ["Annassi Hiba", "Mahir Malak"]
+package-mode = false
+
+[tool.poetry.dependencies]
+python = ">=3.11,<3.13"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.0"
+ruff = "^0.6"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

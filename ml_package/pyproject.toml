@@ -1,0 +1,16 @@
+[build-system]
+requires = ["poetry-core>=1.8.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry]
+name = "smart-cv-ml"
+version = "0.1.0"
+description = "Reusable ML/NLP package for Smart CV Analyzer"
+authors = ["Annassi Hiba", "Mahir Malak"]
+packages = [{ include = "smart_cv_ml", from = "src" }]
+
+[tool.poetry.dependencies]
+python = ">=3.11,<3.13"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.0"
