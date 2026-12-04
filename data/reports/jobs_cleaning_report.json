@@ -1,0 +1,22 @@
+{
+    "total_before_deduplication": 10019,
+    "total_after_cleaning": 10005,
+    "duplicates_removed": 14,
+    "missing_titles": 0,
+    "missing_companies": 9905,
+    "available_company_domains": 9905,
+    "missing_descriptions": 212,
+    "country_distribution": {
+        "International": 9432,
+        "Uncertain": 454,
+        "Morocco": 119
+    },
+    "offer_type_distribution": {
+        "Job": 9420,
+        "Internship": 585
+    },
+    "source_distribution": {
+        "Job Posting.csv": 9905,
+        "morocco_jobs_sample.csv": 100
+    }
+}
