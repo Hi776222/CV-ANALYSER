@@ -1,15 +1,15 @@
 
 from pathlib import Path
+import os
+import sys
 
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
 from pyspark.sql.types import ArrayType, StringType
 
 from delta import configure_spark_with_delta_pip
-
 from smart_cv_ml.extraction.skills import extract_skills
-import os
-import sys
+
 
 os.environ["PYSPARK_PYTHON"] = sys.executable
 os.environ["PYSPARK_DRIVER_PYTHON"] = sys.executable
@@ -27,6 +27,7 @@ ENRICHED_PATH = str(
 EXTRACTOR_VERSION = "1.0.0"
 
 
+
 def create_spark_session():
     builder = (
         SparkSession.builder
@@ -38,10 +39,16 @@ def create_spark_session():
             "spark.sql.extensions",
             "io.delta.sql.DeltaSparkSessionExtension"
         )
+        .config(
+            "spark.sql.catalog.spark_catalog",
+            "org.apache.spark.sql.delta.catalog.DeltaCatalog"
+        )
+    )
 
     return configure_spark_with_delta_pip(
         builder
     ).getOrCreate()
+
 
 
 def main():
@@ -72,13 +79,11 @@ def main():
 
         print(f"Silver CV rows: {silver_count}")
 
-        # Register the Python skill extractor as a Spark UDF.
         extract_skills_udf = F.udf(
             extract_skills,
             ArrayType(StringType())
         )
 
-        # Enrich every CV with its detected skills.
         enriched_df = (
             silver_df
             .withColumn(
@@ -99,7 +104,6 @@ def main():
             )
         )
 
-        # Persist into a new Delta table without modifying Silver.
         (
             enriched_df.write
             .format("delta")
@@ -107,7 +111,6 @@ def main():
             .save(ENRICHED_PATH)
         )
 
-        # Read back and validate the committed table.
         result_df = (
             spark.read
             .format("delta")

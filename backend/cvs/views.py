@@ -1,4 +1,5 @@
-﻿import os
+﻿
+import os
 
 from rest_framework import generics, status
 from rest_framework.permissions import IsAuthenticated
@@ -7,10 +8,11 @@ from rest_framework.response import Response
 
 from .models import CV
 from .serializers import CVSerializer
+from .services import analyze_cv
 
 
 class CVListCreateView(generics.ListCreateAPIView):
-    """Lister les CV de l'utilisateur et permettre leur téléversement."""
+    """Lister les CV et permettre leur téléversement et analyse."""
 
     serializer_class = CVSerializer
     permission_classes = [IsAuthenticated]
@@ -19,14 +21,29 @@ class CVListCreateView(generics.ListCreateAPIView):
     def get_queryset(self):
         return CV.objects.filter(user=self.request.user)
 
-    def perform_create(self, serializer):
-        uploaded_file = self.request.FILES["file"]
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
 
-        serializer.save(
-            user=self.request.user,
+        uploaded_file = serializer.validated_data["file"]
+
+        cv = serializer.save(
+            user=request.user,
             original_filename=os.path.basename(uploaded_file.name),
-            file_format=os.path.splitext(uploaded_file.name)[1].lower().lstrip("."),
+            file_format=os.path.splitext(uploaded_file.name)[1]
+            .lower()
+            .lstrip("."),
             status="uploaded",
+        )
+
+        # Run real CV analysis
+        cv = analyze_cv(cv)
+
+        response_serializer = self.get_serializer(cv)
+
+        return Response(
+            response_serializer.data,
+            status=status.HTTP_201_CREATED,
         )
 
 

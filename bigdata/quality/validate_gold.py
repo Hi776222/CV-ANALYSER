@@ -62,8 +62,12 @@ TABLE_RULES = {
     },
     "job_market_by_month": {
         "required": [
-            "year", "month", "year_month",
-            "offers_count", "job_offers", "internship_offers"
+            "year",
+            "month",
+            "year_month",
+            "offers_count",
+            "job_offers",
+            "internship_offers",
         ],
         "unique": ["year_month"],
     },
@@ -151,10 +155,15 @@ def main():
             f"Missing Gold tables: {missing_tables}"
         )
 
+    # Create Spark session with Delta Lake and Windows filesystem fix.
     builder = (
         SparkSession.builder
         .appName("SmartCV-GreatExpectations-Gold-Validation")
         .master("local[2]")
+        .config(
+            "spark.hadoop.fs.file.impl",
+            "org.apache.hadoop.fs.RawLocalFileSystem"
+        )
         .config(
             "spark.sql.extensions",
             "io.delta.sql.DeltaSparkSessionExtension"
@@ -162,6 +171,10 @@ def main():
         .config(
             "spark.sql.catalog.spark_catalog",
             "org.apache.spark.sql.delta.catalog.DeltaCatalog"
+        )
+        .config(
+            "spark.sql.shuffle.partitions",
+            "2"
         )
     )
 

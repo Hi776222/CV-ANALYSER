@@ -1,0 +1,2 @@
+﻿job_id,title,company,location,country,description
+NIFI_TEST_001,Test Data Engineer,Test Company,Casablanca,Morocco,Test record for NiFi Kafka integration

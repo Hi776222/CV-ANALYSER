@@ -48,9 +48,18 @@ def main():
             "spark.sql.catalog.spark_catalog",
             "org.apache.spark.sql.delta.catalog.DeltaCatalog"
         )
+        # Windows Hadoop checksum workaround.
+        # Read-only validation; does not modify Delta data.
+        .config(
+            "spark.hadoop.fs.file.impl",
+            "org.apache.hadoop.fs.RawLocalFileSystem"
+        )
     )
 
-    spark = configure_spark_with_delta_pip(builder).getOrCreate()
+    spark = configure_spark_with_delta_pip(
+        builder
+    ).getOrCreate()
+
     spark.sparkContext.setLogLevel("ERROR")
 
     try:
@@ -58,12 +67,17 @@ def main():
         print("SMART CV ANALYZER - SILVER DATA QUALITY")
         print("=" * 65)
 
-        silver_df = spark.read.format("delta").load(str(SILVER_PATH))
+        silver_df = (
+            spark.read
+            .format("delta")
+            .load(str(SILVER_PATH))
+        )
 
         print(f"Silver table: {SILVER_PATH}")
         print(f"Columns detected: {len(silver_df.columns)}")
 
-        # Temporary quality columns: no modification to the Silver table.
+        # Temporary quality columns.
+        # The original Silver Delta table remains unchanged.
         quality_df = (
             silver_df
             .withColumn(
@@ -109,43 +123,65 @@ def main():
             batch_parameters={"dataframe": quality_df}
         )
 
-        suite = ExpectationSuite(name="silver_quality_suite")
+        suite = ExpectationSuite(
+            name="silver_quality_suite"
+        )
 
         # 1. Expected number of records
         suite.add_expectation(
-            ExpectTableRowCountToEqual(value=EXPECTED_ROWS)
+            ExpectTableRowCountToEqual(
+                value=EXPECTED_ROWS
+            )
         )
 
-        # 2. Job IDs must exist
+        # 2. Job IDs must not be null
         suite.add_expectation(
-            ExpectColumnValuesToNotBeNull(column="job_id")
+            ExpectColumnValuesToNotBeNull(
+                column="job_id"
+            )
         )
 
         # 3. Job IDs must be unique
         suite.add_expectation(
-            ExpectColumnValuesToBeUnique(column="job_id")
+            ExpectColumnValuesToBeUnique(
+                column="job_id"
+            )
         )
 
         # 4. Required columns must exist
-        for column in ["job_id", "title", "country", "posted_at"]:
+        for column in [
+            "job_id",
+            "title",
+            "country",
+            "posted_at"
+        ]:
             suite.add_expectation(
-                ExpectColumnToExist(column=column)
+                ExpectColumnToExist(
+                    column=column
+                )
             )
 
-        # 5. Country values must belong to the current normalized groups
+        # 5. Country values must belong to normalized groups
         suite.add_expectation(
             ExpectColumnValuesToBeInSet(
                 column="country",
-                value_set=["International", "Uncertain", "Morocco"]
+                value_set=[
+                    "International",
+                    "Uncertain",
+                    "Morocco"
+                ]
             )
         )
 
         # 6. Offer type must be Job or Internship.
-        # One missing value is explicitly tolerated in the current dataset.
+        # Missing values are explicitly tolerated.
         suite.add_expectation(
             ExpectColumnValuesToBeInSet(
                 column="offer_type_quality",
-                value_set=["valid", "allowed_missing"]
+                value_set=[
+                    "valid",
+                    "allowed_missing"
+                ]
             )
         )
 
@@ -175,8 +211,12 @@ def main():
             print(f"[{status}] {expectation_type}")
 
         print("-" * 65)
-        print(f"Overall success: {validation_result.success}")
-        print(f"Statistics: {validation_result.statistics}")
+        print(
+            f"Overall success: {validation_result.success}"
+        )
+        print(
+            f"Statistics: {validation_result.statistics}"
+        )
 
         if validation_result.success:
             print(
@@ -184,7 +224,9 @@ def main():
             )
             return 0
 
-        print("\nWARNING: Some data quality checks failed.")
+        print(
+            "\nWARNING: Some data quality checks failed."
+        )
         return 1
 
     finally:

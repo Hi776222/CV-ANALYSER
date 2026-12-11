@@ -1,0 +1,108 @@
+ backend :python .\backend\manage.py runserver 127.0.0.1:8000 --noreload
+frontend:  python -m streamlit run .\frontend\pages\1_Analyser_mon_CV.py
+ $env:PYTHONPATH = "$PWD\ml_package\src"
+(.venv) PS C:\Users\pc\Desktop\Smart_CV_Analyzer> $env:TESSDATA_PREFIX = "$PWD\tessdata"
+(.venv) PS C:\Users\pc\Desktop\Smart_CV_Analyzer> 
+(.venv) PS C:\Users\pc\Desktop\Smart_CV_Analyzer> @'
+>> from pathlib import Path
+>> import fitz
+>> 
+>> for p in Path("data").rglob("*.pdf"):
+>>     try:
+>>         doc = fitz.open(p)
+>>         total = sum(len(page.get_text().strip()) for page in doc)
+>>         pages = len(doc)
+>>         status = "POTENTIELLEMENT SCANNE" if total < 30 else "PDF AVEC TEXTE"
+>>         print(f"{status} | {p} | pages={pages} | texte={total}")
+>>         doc.close()
+>>     except Exception as e:
+>>         print("ERREUR:", p, e)
+>> '@ | python -
+C:\Users\pc\Desktop\Smart_CV_Analyzer\.venv\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+PDF AVEC TEXTE | data\raw\resumes\CV_AhounouEvrard.pdf | pages=1 | texte=3687
+PDF AVEC TEXTE | data\raw\resumes\CV_AkilalLeticia.pdf | pages=1 | texte=3288
+PDF AVEC TEXTE | data\raw\resumes\CV_AliliIslem.pdf | pages=1 | texte=5452
+PDF AVEC TEXTE | data\raw\resumes\CV_ArafMohamed.pdf | pages=1 | texte=2806
+PDF AVEC TEXTE | data\raw\resumes\CV_BenamarNedjma.pdf | pages=1 | texte=2733
+PDF AVEC TEXTE | data\raw\resumes\CV_Benchikh.pdf | pages=1 | texte=2710
+PDF AVEC TEXTE | data\raw\resumes\CV_BenMessaoudNasreddind.pdf | pages=1 | texte=1622
+POTENTIELLEMENT SCANNE | data\raw\resumes\CV_Berkani.pdf | pages=1 | texte=0
+PDF AVEC TEXTE | data\raw\resumes\CV_BorhanGhennai.pdf | pages=1 | texte=3001
+POTENTIELLEMENT SCANNE | data\raw\resumes\CV_BoutabbaAyoub.pdf | pages=2 | texte=0
+PDF AVEC TEXTE | data\raw\resumes\CV_BudakBetul.pdf | pages=1 | texte=2180
+PDF AVEC TEXTE | data\raw\resumes\CV_CabanesHugo.pdf | pages=1 | texte=3847
+POTENTIELLEMENT SCANNE | data\raw\resumes\CV_Chabani.pdf | pages=1 | texte=0
+PDF AVEC TEXTE | data\raw\resumes\CV_ChakerDjjellali.pdf | pages=1 | texte=2991
+PDF AVEC TEXTE | data\raw\resumes\CV_Charly.pdf | pages=1 | texte=2499
+PDF AVEC TEXTE | data\raw\resumes\CV_CorvisierMike.pdf | pages=1 | texte=1984
+PDF AVEC TEXTE | data\raw\resumes\CV_CynthiaChahed.pdf | pages=1 | texte=3059
+PDF AVEC TEXTE | data\raw\resumes\CV_DahmounJonathan.pdf | pages=1 | texte=1879
+PDF AVEC TEXTE | data\raw\resumes\CV_DiabateMustapha.pdf | pages=1 | texte=1642
+POTENTIELLEMENT SCANNE | data\raw\resumes\CV_Djillali.pdf | pages=1 | texte=0
+PDF AVEC TEXTE | data\raw\resumes\CV_ElararHaithem.pdf | pages=1 | texte=3516
+PDF AVEC TEXTE | data\raw\resumes\CV_FerielBoudjatit.pdf | pages=1 | texte=3689
+PDF AVEC TEXTE | data\raw\resumes\CV_FroissartRemi.pdf | pages=1 | texte=2803
+PDF AVEC TEXTE | data\raw\resumes\CV_GakouSikhou.pdf | pages=1 | texte=3105
+PDF AVEC TEXTE | data\raw\resumes\CV_GautierKelyan.pdf | pages=1 | texte=2601
+PDF AVEC TEXTE | data\raw\resumes\CV_GbegnonRodrigue.pdf | pages=1 | texte=2582
+PDF AVEC TEXTE | data\raw\resumes\CV_GhandiAli.pdf | pages=1 | texte=3607
+PDF AVEC TEXTE | data\raw\resumes\CV_GrenonCyril.pdf | pages=1 | texte=2291
+PDF AVEC TEXTE | data\raw\resumes\CV_GrocSimon.pdf | pages=1 | texte=3962
+PDF AVEC TEXTE | data\raw\resumes\CV_GumusBurhan.pdf | pages=1 | texte=3467
+PDF AVEC TEXTE | data\raw\resumes\CV_HadiouiYacine.pdf | pages=1 | texte=3620
+PDF AVEC TEXTE | data\raw\resumes\CV_HadjersiMohamed.pdf | pages=2 | texte=5137
+PDF AVEC TEXTE | data\raw\resumes\CV_Hamitouche.pdf | pages=1 | texte=2375
+PDF AVEC TEXTE | data\raw\resumes\CV_HathoutiYoussef.pdf | pages=1 | texte=3408
+PDF AVEC TEXTE | data\raw\resumes\CV_India.pdf | pages=1 | texte=3857
+PDF AVEC TEXTE | data\raw\resumes\CV_JourdainSteven.pdf | pages=1 | texte=1776
+PDF AVEC TEXTE | data\raw\resumes\CV_KelibiYasmine.pdf | pages=1 | texte=3214
+PDF AVEC TEXTE | data\raw\resumes\CV_KerroucheRayane.pdf | pages=1 | texte=3590
+PDF AVEC TEXTE | data\raw\resumes\CV_LaghaKhalil.pdf | pages=1 | texte=5772
+PDF AVEC TEXTE | data\raw\resumes\CV_LisaMezaour.pdf | pages=1 | texte=3006
+PDF AVEC TEXTE | data\raw\resumes\CV_MakhtarDia.pdf | pages=1 | texte=2383
+PDF AVEC TEXTE | data\raw\resumes\CV_MalemImene.pdf | pages=2 | texte=5519
+PDF AVEC TEXTE | data\raw\resumes\CV_Merouane.pdf | pages=1 | texte=3296
+PDF AVEC TEXTE | data\raw\resumes\CV_MessaoudiYassine.pdf | pages=1 | texte=2716
+PDF AVEC TEXTE | data\raw\resumes\CV_MourouHiba.pdf | pages=1 | texte=4132
+PDF AVEC TEXTE | data\raw\resumes\CV_NadjibYoussef.pdf | pages=1 | texte=3981
+PDF AVEC TEXTE | data\raw\resumes\CV_OumriSamira(1).pdf | pages=1 | texte=2808
+PDF AVEC TEXTE | data\raw\resumes\CV_OumriSamira.pdf | pages=1 | texte=2808
+PDF AVEC TEXTE | data\raw\resumes\CV_Pernak_Remi.pdf | pages=1 | texte=1996
+PDF AVEC TEXTE | data\raw\resumes\CV_PersetThomas.pdf | pages=1 | texte=3448
+MuPDF error: format error: cannot find object in xref (31 0 R)
+
+MuPDF error: format error: cannot find object in xref (31 0 R)
+
+PDF AVEC TEXTE | data\raw\resumes\CV_PessinDenis.pdf | pages=1 | texte=2008
+POTENTIELLEMENT SCANNE | data\raw\resumes\CV_PluchonAaron.pdf | pages=1 | texte=0
+POTENTIELLEMENT SCANNE | data\raw\resumes\CV_Raouf.pdf | pages=1 | texte=0
+MuPDF error: format error: cannot find object in xref (28 0 R)
+
+MuPDF error: format error: cannot find object in xref (28 0 R)
+
+PDF AVEC TEXTE | data\raw\resumes\CV_RashidSaid.pdf | pages=1 | texte=2543
+PDF AVEC TEXTE | data\raw\resumes\CV_RenovitchKeroubourou.pdf | pages=1 | texte=3911
+PDF AVEC TEXTE | data\raw\resumes\CV_RiouGwladys.pdf | pages=1 | texte=2372
+PDF AVEC TEXTE | data\raw\resumes\CV_RosaAdrien.pdf | pages=1 | texte=3247
+PDF AVEC TEXTE | data\raw\resumes\CV_SaadouneAssala.pdf | pages=2 | texte=4200
+PDF AVEC TEXTE | data\raw\resumes\CV_SahelIslem.pdf | pages=1 | texte=3287
+PDF AVEC TEXTE | data\raw\resumes\CV_ShihabAmri.pdf | pages=1 | texte=4173
+PDF AVEC TEXTE | data\raw\resumes\CV_SilioneTitilaiki.pdf | pages=1 | texte=3066
+PDF AVEC TEXTE | data\raw\resumes\CV_TolgaAkyazi.pdf | pages=1 | texte=3044
+POTENTIELLEMENT SCANNE | data\raw\resumes\CV_Yassine.pdf | pages=2 | texte=0
+POTENTIELLEMENT SCANNE | data\raw\resumes\CV_Yousra.pdf | pages=1 | texte=0
+PDF AVEC TEXTE | data\raw\resumes\CV_ZeroukMohamedAmine.pdf | pages=2 | texte=6159
+PDF AVEC TEXTE | data\raw\resumes\CV_Zineddine_Berrahal.pdf | pages=1 | texte=3669
+PDF AVEC TEXTE | data\samples\test_cv.pdf | pages=1 | texte=81
+(.venv) PS C:\Users\pc\Desktop\Smart_CV_Analyzer> 
+
+
+
+
+
+
+
+
+
+
