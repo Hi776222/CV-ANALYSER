@@ -1,0 +1,32 @@
+﻿classification:
+  levels:
+    PUBLIC:
+      description: Données autorisées à la diffusion publique.
+    INTERNAL:
+      description: Données internes non destinées au public.
+    CONFIDENTIAL:
+      description: Données accessibles uniquement aux rôles autorisés.
+    PERSONAL_DATA:
+      description: Données permettant d'identifier une personne.
+    SENSITIVE:
+      description: Secrets et informations nécessitant une protection renforcée.
+
+  datasets:
+    raw_cv:
+      level: PERSONAL_DATA
+      protection: restricted_access
+    candidate_profile:
+      level: PERSONAL_DATA
+      protection: restricted_access
+    cv_embeddings:
+      level: CONFIDENTIAL
+      protection: pseudonymization_and_access_control
+    cv_gold_analytics:
+      level: CONFIDENTIAL
+      protection: aggregation_and_access_control
+    job_market_gold:
+      level: INTERNAL
+      protection: controlled_access
+    application_secrets:
+      level: SENSITIVE
+      protection: secret_manager

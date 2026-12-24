@@ -1,173 +1,243 @@
 ﻿
+import os
+
 import requests
 import streamlit as st
 
 
 class APIClient:
-    def __init__(self, base_url: str = "http://127.0.0.1:8000"):
-        self.base_url = base_url.rstrip("/")
-        self.token = st.session_state.get("access_token")
+    """Client centralisé pour communiquer avec le backend Django REST."""
 
-    def _headers(self, extra_headers=None):
-        headers = dict(extra_headers or {})
-        token = st.session_state.get("access_token") or self.token
+    def __init__(self, base_url=None, timeout=45):
+        self.base_url = (
+            base_url or os.getenv("DJANGO_API_URL", "http://127.0.0.1:8000")
+        ).rstrip("/")
+        self.timeout = timeout
 
-        if token:
-            headers["Authorization"] = f"Bearer {token}"
-
+    def _headers(self):
+        access = st.session_state.get("access_token")
+        headers = {"Accept": "application/json"}
+        if access:
+            headers["Authorization"] = f"Bearer {access}"
         return headers
 
-    def _clear_tokens(self):
-        st.session_state.pop("access_token", None)
-        st.session_state.pop("refresh_token", None)
-        self.token = None
-
     def _refresh_access_token(self):
-        refresh_token = st.session_state.get("refresh_token")
-
-        if not refresh_token:
-            self._clear_tokens()
+        refresh = st.session_state.get("refresh_token")
+        if not refresh:
             return False
 
-        url = f"{self.base_url}/api/v1/auth/token/refresh/"
+        try:
+            response = requests.post(
+                f"{self.base_url}/api/v1/auth/token/refresh/",
+                json={"refresh": refresh},
+                timeout=self.timeout,
+            )
+            if response.status_code != 200:
+                self.logout()
+                return False
 
-        response = requests.post(
-            url,
-            json={"refresh": refresh_token},
-            timeout=30,
-        )
-
-        if response.status_code in (400, 401):
-            self._clear_tokens()
+            st.session_state["access_token"] = response.json()["access"]
+            return True
+        except requests.RequestException:
             return False
-
-        response.raise_for_status()
-        data = response.json()
-
-        new_access = data.get("access")
-
-        if not new_access:
-            self._clear_tokens()
-            return False
-
-        self.token = new_access
-        st.session_state["access_token"] = new_access
-
-        if data.get("refresh"):
-            st.session_state["refresh_token"] = data["refresh"]
-
-        return True
 
     def _request(self, method, endpoint, **kwargs):
         url = f"{self.base_url}{endpoint}"
+        kwargs.setdefault("timeout", self.timeout)
+        kwargs.setdefault("headers", self._headers())
 
-        timeout = kwargs.pop("timeout", 30)
-        headers = self._headers(kwargs.pop("headers", None))
+        response = requests.request(method, url, **kwargs)
 
-        response = requests.request(
-            method,
-            url,
-            headers=headers,
-            timeout=timeout,
-            **kwargs,
-        )
+        if response.status_code == 401 and self._refresh_access_token():
+            kwargs["headers"] = self._headers()
+            response = requests.request(method, url, **kwargs)
 
-        if response.status_code == 401:
-            if self._refresh_access_token():
-                headers = self._headers()
+        if not response.ok:
+            try:
+                error = response.json()
+            except ValueError:
+                error = response.text
+            raise APIError(f"Erreur API ({response.status_code}): {error}")
 
-                response = requests.request(
-                    method,
-                    url,
-                    headers=headers,
-                    timeout=timeout,
-                    **kwargs,
-                )
-            else:
-                raise requests.HTTPError(
-                    "Session expirée. Veuillez vous reconnecter.",
-                    response=response,
-                )
+        if response.status_code == 204:
+            return {}
 
-        response.raise_for_status()
-        return response
+        try:
+            return response.json()
+        except ValueError:
+            return {"message": response.text}
 
-    def login(self, username: str, password: str):
-        url = f"{self.base_url}/api/v1/auth/token/"
+    # AUTHENTIFICATION
 
-        response = requests.post(
-            url,
+    def register(
+        self, username, email, password, password_confirm,
+        first_name="", last_name=""
+    ):
+        return self._request(
+            "POST",
+            "/api/v1/auth/register/",
+            headers={"Accept": "application/json"},
             json={
                 "username": username,
+                "email": email,
                 "password": password,
+                "password_confirm": password_confirm,
+                "first_name": first_name,
+                "last_name": last_name,
             },
-            timeout=30,
         )
 
-        response.raise_for_status()
-        data = response.json()
+    def login(self, username, password):
+        data = self._request(
+            "POST",
+            "/api/v1/auth/token/",
+            headers={"Accept": "application/json"},
+            json={"username": username, "password": password},
+        )
+        st.session_state["access_token"] = data["access"]
+        st.session_state["refresh_token"] = data["refresh"]
+        return self.me()
 
-        self.token = data.get("access")
+    def me(self):
+        return self._request("GET", "/api/v1/auth/me/")
 
-        st.session_state["access_token"] = self.token
-        st.session_state["refresh_token"] = data.get("refresh")
+    def logout(self):
+        for key in (
+            "access_token", "refresh_token", "current_user", "cv_id",
+            "selected_cv", "cv_analysis", "recommendations",
+        ):
+            st.session_state.pop(key, None)
 
-        return data
+    def is_authenticated(self):
+        return bool(st.session_state.get("access_token"))
+
+    # CV
+
+    def get_cvs(self):
+        return self._request("GET", "/api/v1/cvs/")
 
     def upload_cv(self, uploaded_file):
-        files = {
-            "file": (
-                uploaded_file.name,
-                uploaded_file.getvalue(),
-                uploaded_file.type or "application/octet-stream",
-            )
-        }
-
-        response = self._request(
+        headers = self._headers()
+        headers.pop("Content-Type", None)
+        return self._request(
             "POST",
             "/api/v1/cvs/",
-            files=files,
-            timeout=180,
+            headers=headers,
+            files={
+                "file": (
+                    uploaded_file.name,
+                    uploaded_file.getvalue(),
+                    uploaded_file.type or "application/octet-stream",
+                )
+            },
         )
 
-        return response.json()
+    def get_cv(self, cv_id):
+        return self._request("GET", f"/api/v1/cvs/{cv_id}/")
 
-    def generate_recommendations(
+    # MATCHING - STREAMING UNIQUEMENT POUR LES RECOMMANDATIONS
+
+    def generate_streaming_recommendations(
         self,
-        cv_id: int,
-        country: str = "Morocco",
-        top_n: int = 10,
+        cv_id,
+        country=None,
+        top_n=10,
+        candidate_location=None,
+        contract_type=None,
+        search=None,
     ):
-        response = self._request(
+        payload = {
+            "cv_id": cv_id,
+            "top_n": top_n,
+        }
+
+        if country:
+            payload["country"] = country
+        if candidate_location:
+            payload["candidate_location"] = candidate_location
+        if contract_type:
+            payload["contract_type"] = contract_type
+        if search:
+            payload["search"] = search
+
+        return self._request(
+            "POST",
+            "/api/v1/matching/streaming-recommend/",
+            json=payload,
+        )
+
+    def get_matching_results(self, cv_id=None):
+        params = {"cv": cv_id} if cv_id else None
+        return self._request("GET", "/api/v1/matching/", params=params)
+
+    # BATCH - indépendant du Streaming
+
+    def generate_recommendations(self, cv_id):
+        return self._request(
             "POST",
             "/api/v1/matching/recommend/",
-            json={
-                "cv_id": cv_id,
-                "country": country,
-                "top_n": top_n,
-            },
-            timeout=180,
+            json={"cv_id": cv_id},
         )
 
-        return response.json()
-
-    def generate_advisor(
-        self,
-        cv_id: int,
-        job_id: int,
-        language: str = "French",
-        consent_to_external_ai: bool = False,
-    ):
-        response = self._request(
+    def generate_advisor(self, cv_id, job_id, consent=False):
+        return self._request(
             "POST",
             "/api/v1/matching/advisor/",
             json={
                 "cv_id": cv_id,
                 "job_id": job_id,
-                "language": language,
-                "consent_to_external_ai": consent_to_external_ai,
+                "consent": consent,
             },
-            timeout=120,
         )
 
-        return response.json()
+    # OFFRES D'EMPLOI
+
+    def get_jobs(
+        self, search=None, country=None, offer_type=None,
+        category=None, ordering=None
+    ):
+        params = {}
+        if search:
+            params["search"] = search
+        if country:
+            params["country"] = country
+        if offer_type:
+            params["offer_type"] = offer_type
+        if category:
+            params["category"] = category
+        if ordering:
+            params["ordering"] = ordering
+
+        return self._request(
+            "GET", "/api/v1/jobs/", params=params or None
+        )
+
+    # CANDIDATURES
+
+    def get_applications(self):
+        return self._request("GET", "/api/v1/applications/")
+
+    def create_application(self, job_id, cv_id=None, notes=""):
+        payload = {"job": job_id, "notes": notes}
+        if cv_id:
+            payload["cv"] = cv_id
+        return self._request(
+            "POST", "/api/v1/applications/", json=payload
+        )
+
+    def get_application(self, application_id):
+        return self._request(
+            "GET", f"/api/v1/applications/{application_id}/"
+        )
+
+    def update_application(self, application_id, notes):
+        return self._request(
+            "PATCH",
+            f"/api/v1/applications/{application_id}/",
+            json={"notes": notes},
+        )
+
+
+class APIError(Exception):
+    """Erreur retournée par l'API Django REST."""
+    pass

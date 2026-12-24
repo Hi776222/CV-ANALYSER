@@ -1,0 +1,44 @@
+﻿retention_policy:
+  project: Smart_CV_Analyzer
+  legal_framework:
+    - Morocco Law 09-08
+    - CNDP requirements
+    - GDPR principles where applicable
+
+  rules:
+    raw_cv:
+      retention_days: null
+      status: PENDING_LEGAL_VALIDATION
+      action: secure_deletion_after_approved_retention_period
+
+    candidate_profile:
+      retention_days: null
+      status: PENDING_LEGAL_VALIDATION
+      action: deletion_or_anonymization_when_no_longer_needed
+
+    cv_embeddings:
+      retention_days: null
+      status: PENDING_LEGAL_VALIDATION
+      action: deletion_when_source_data_must_be_deleted
+
+    audit_logs:
+      retention_days: null
+      status: PENDING_LEGAL_VALIDATION
+      action: restricted_storage_and_periodic_review
+
+    backups:
+      retention_days: null
+      status: PENDING_LEGAL_VALIDATION
+      action: expiration_under_approved_backup_lifecycle
+
+  principles:
+    - data_minimization
+    - purpose_limitation
+    - storage_limitation
+    - access_control
+    - secure_deletion
+    - accountability
+
+  note: >
+    Retention periods must be approved by the data controller
+    after legal and CNDP review. No automatic deletion is enabled.

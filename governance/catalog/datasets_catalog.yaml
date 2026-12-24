@@ -1,0 +1,146 @@
+﻿catalog:
+  name: Smart_CV_Analyzer
+  version: "1.0"
+  owner: Data Engineering Team
+  storage: Delta Lake
+  description: Catalogue central des datasets analytiques du projet Smart CV Analyzer.
+
+datasets:
+
+  - name: cv_overview
+    path: data/lake/gold/cv_overview
+    domain: CV Analytics
+    classification: CONFIDENTIAL_AGGREGATED
+    description: Indicateurs globaux sur les CV et les compétences détectées.
+    columns:
+      - {name: total_cvs, type: long}
+      - {name: cvs_with_skills, type: long}
+      - {name: cvs_without_skills, type: long}
+      - {name: total_detected_skills, type: long}
+      - {name: average_skills_per_cv, type: double}
+      - {name: unique_skills, type: integer}
+      - {name: generated_at, type: timestamp}
+
+  - name: cv_by_format
+    path: data/lake/gold/cv_by_format
+    domain: CV Analytics
+    classification: CONFIDENTIAL_AGGREGATED
+    description: Répartition agrégée des CV selon leur format.
+    columns:
+      - {name: file_format, type: string}
+      - {name: cvs_count, type: long}
+      - {name: percentage, type: double}
+      - {name: generated_at, type: timestamp}
+
+  - name: cv_skills
+    path: data/lake/gold/cv_skills
+    domain: CV Analytics
+    classification: CONFIDENTIAL_AGGREGATED
+    description: Statistiques agrégées des compétences détectées chez les candidats.
+    columns:
+      - {name: skill, type: string}
+      - {name: candidates_count, type: long}
+      - {name: candidate_percentage, type: double}
+      - {name: generated_at, type: timestamp}
+
+  - name: cv_skill_distribution
+    path: data/lake/gold/cv_skill_distribution
+    domain: CV Analytics
+    classification: CONFIDENTIAL_AGGREGATED
+    description: Distribution du nombre de compétences par CV.
+    columns:
+      - {name: skills_count, type: integer}
+      - {name: cvs_count, type: long}
+      - {name: generated_at, type: timestamp}
+
+  - name: job_market_overview
+    path: data/lake/gold/job_market_overview
+    domain: Job Market
+    classification: INTERNAL
+    description: Indicateurs globaux sur les offres d'emploi.
+    columns:
+      - {name: total_offers, type: long}
+      - {name: job_offers, type: long}
+      - {name: internship_offers, type: long}
+      - {name: countries_count, type: long}
+      - {name: categories_count, type: long}
+      - {name: valid_posted_dates, type: long}
+      - {name: missing_or_invalid_dates, type: long}
+
+  - name: job_market_by_category
+    path: data/lake/gold/job_market_by_category
+    domain: Job Market
+    classification: INTERNAL
+    description: Nombre d'offres par catégorie professionnelle.
+    columns:
+      - {name: category, type: string}
+      - {name: offers_count, type: long}
+
+  - name: job_market_by_country
+    path: data/lake/gold/job_market_by_country
+    domain: Job Market
+    classification: INTERNAL
+    description: Répartition des offres par pays et type d'offre.
+    columns:
+      - {name: country, type: string}
+      - {name: offer_type, type: string}
+      - {name: offers_count, type: long}
+
+  - name: job_market_by_language
+    path: data/lake/gold/job_market_by_language
+    domain: Job Market
+    classification: INTERNAL
+    description: Répartition des offres par langue.
+    columns:
+      - {name: language, type: string}
+      - {name: offers_count, type: long}
+
+  - name: job_market_by_month
+    path: data/lake/gold/job_market_by_month
+    domain: Job Market
+    classification: INTERNAL
+    description: Évolution mensuelle des offres d'emploi et de stages.
+    columns:
+      - {name: year, type: integer}
+      - {name: month, type: integer}
+      - {name: year_month, type: string}
+      - {name: offers_count, type: long}
+      - {name: job_offers, type: long}
+      - {name: internship_offers, type: long}
+
+  - name: job_market_by_seniority
+    path: data/lake/gold/job_market_by_seniority
+    domain: Job Market
+    classification: INTERNAL
+    description: Répartition des offres selon le niveau d'expérience.
+    columns:
+      - {name: seniority, type: string}
+      - {name: offers_count, type: long}
+
+  - name: jobs_batch
+    path: data/lake/gold/jobs_batch
+    domain: Batch Processing
+    classification: INTERNAL
+    schema_status: PENDING_INSPECTION
+    description: Répertoire Gold du traitement batch. Structure interne à inspecter.
+
+  - name: job_postings_streaming
+    path: data/lake/gold/job_postings_streaming
+    domain: Streaming Processing
+    classification: INTERNAL
+    schema_status: PENDING_INSPECTION
+    description: Dataset Gold issu du traitement streaming. Structure à inspecter.
+
+classification_levels:
+  PUBLIC: Information autorisée à la diffusion publique.
+  INTERNAL: Données internes du projet.
+  CONFIDENTIAL_AGGREGATED: Statistiques CV agrégées, accès contrôlé.
+  PERSONAL_DATA: Données personnelles identifiantes.
+  SENSITIVE: Données nécessitant une protection renforcée.
+
+governance_rules:
+  - Les CV originaux ne doivent pas être exposés dans le catalogue public.
+  - Les données personnelles doivent être accessibles uniquement aux rôles autorisés.
+  - Les datasets analytiques doivent privilégier les données agrégées ou pseudonymisées.
+  - Toute modification du schéma doit être documentée.
+  - Les datasets en attente d'inspection ne doivent pas être considérés comme validés.

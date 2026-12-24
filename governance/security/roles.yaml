@@ -1,0 +1,53 @@
+﻿roles:
+  candidate:
+    description: Utilisateur candidat.
+    permissions:
+      - upload_own_cv
+      - view_own_profile
+      - view_own_analysis
+      - request_own_data_deletion
+
+  recruiter:
+    description: Recruteur autorisé.
+    permissions:
+      - view_authorized_candidate_profiles
+      - view_authorized_cv_analysis
+      - search_candidates
+    restrictions:
+      - no_system_administration
+      - no_access_to_unauthorized_candidates
+
+  data_analyst:
+    description: Analyste des données.
+    permissions:
+      - read_aggregated_gold
+      - access_business_dashboards
+      - export_approved_aggregated_reports
+    restrictions:
+      - no_raw_cv_access
+      - no_direct_personal_identifiers
+
+  data_engineer:
+    description: Ingénieur responsable des pipelines.
+    permissions:
+      - manage_data_pipelines
+      - read_bronze_silver_gold
+      - manage_data_quality
+      - manage_metadata_catalog
+    restrictions:
+      - no_unnecessary_cv_content_access
+      - no_secret_exposure
+
+  administrator:
+    description: Administrateur technique.
+    permissions:
+      - manage_users
+      - assign_roles
+      - manage_system_configuration
+      - view_audit_logs
+      - manage_security_policies
+    restrictions:
+      - all_privileged_actions_must_be_audited
+
+default_role: candidate
+principle: least_privilege

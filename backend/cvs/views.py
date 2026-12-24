@@ -2,7 +2,7 @@
 import os
 
 from rest_framework import generics, status
-from rest_framework.permissions import IsAuthenticated
+from governance.security.permissions import IsCandidateOrAdministrator
 from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.response import Response
 
@@ -15,7 +15,7 @@ class CVListCreateView(generics.ListCreateAPIView):
     """Lister les CV et permettre leur téléversement et analyse."""
 
     serializer_class = CVSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsCandidateOrAdministrator]
     parser_classes = [MultiPartParser, FormParser]
 
     def get_queryset(self):
@@ -51,7 +51,7 @@ class CVDetailView(generics.RetrieveAPIView):
     """Afficher un CV appartenant à l'utilisateur connecté."""
 
     serializer_class = CVSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsCandidateOrAdministrator]
 
     def get_queryset(self):
         return CV.objects.filter(user=self.request.user)

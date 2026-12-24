@@ -1,8 +1,11 @@
-﻿from rest_framework import serializers
+﻿
+from rest_framework import serializers
 from .models import CV
 
 
 class CVSerializer(serializers.ModelSerializer):
+    original_skills = serializers.SerializerMethodField()
+
     class Meta:
         model = CV
         fields = (
@@ -14,12 +17,14 @@ class CVSerializer(serializers.ModelSerializer):
             "text_length",
             "extracted_data",
             "skills",
+            "original_skills",
             "status",
             "error_message",
             "created_at",
             "updated_at",
             "analyzed_at",
         )
+
         read_only_fields = (
             "id",
             "original_filename",
@@ -28,12 +33,17 @@ class CVSerializer(serializers.ModelSerializer):
             "text_length",
             "extracted_data",
             "skills",
+            "original_skills",
             "status",
             "error_message",
             "created_at",
             "updated_at",
             "analyzed_at",
         )
+
+    def get_original_skills(self, obj):
+        data = obj.extracted_data or {}
+        return data.get("original_skills", [])
 
     def validate_file(self, value):
         allowed_extensions = {".pdf", ".docx", ".jpg", ".jpeg", ".png"}

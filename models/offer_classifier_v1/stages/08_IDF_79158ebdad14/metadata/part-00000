@@ -1,0 +1,1 @@
+{"class":"org.apache.spark.ml.feature.IDFModel","timestamp":1797775499609,"sparkVersion":"3.5.7","uid":"IDF_79158ebdad14","paramMap":{"outputCol":"text_features","minDocFreq":2,"inputCol":"raw_text_features"},"defaultParamMap":{"outputCol":"IDF_79158ebdad14__output","minDocFreq":0}}

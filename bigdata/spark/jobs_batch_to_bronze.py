@@ -1,4 +1,5 @@
-﻿from pathlib import Path
+﻿import shutil
+from pathlib import Path
 
 from delta import configure_spark_with_delta_pip
 from delta.tables import DeltaTable
@@ -14,6 +15,9 @@ BASE_DIR = Path(__file__).resolve().parents[2]
 SOURCE_PATH = BASE_DIR / "data/staging/batch/jobs/jobs_clean.csv"
 BRONZE_PATH = BASE_DIR / "data/lake/bronze/job_postings_batch"
 
+# Copie locale au conteneur : Spark ne lit plus depuis le volume Windows
+LOCAL_PATH = Path("/tmp/jobs_clean.csv")
+
 JOB_COLUMNS = [
     "job_id", "title", "company", "company_domain",
     "location", "location_data", "country", "description",
@@ -25,6 +29,11 @@ schema = StructType([
     StructField(name, StringType(), True)
     for name in JOB_COLUMNS
 ])
+
+
+def copy_to_local():
+    with open(SOURCE_PATH, "rb") as fin, open(LOCAL_PATH, "wb") as fout:
+        shutil.copyfileobj(fin, fout, length=64 * 1024)  # petits blocs
 
 
 def create_spark():
@@ -45,11 +54,14 @@ def main():
     if not SOURCE_PATH.exists():
         raise FileNotFoundError(f"NiFi file not found: {SOURCE_PATH}")
 
+    copy_to_local()
+
     spark = create_spark()
 
     try:
         print("\n=== NIFI -> SPARK -> DELTA BRONZE (BATCH) ===")
         print(f"Source: {SOURCE_PATH}")
+        print(f"Local copy: {LOCAL_PATH}")
         print(f"Target: {BRONZE_PATH}")
 
         source_df = (
@@ -59,7 +71,7 @@ def main():
             .option("quote", '"')
             .option("escape", '"')
             .schema(schema)
-            .load(str(SOURCE_PATH))
+            .load(f"file://{LOCAL_PATH}")
         )
 
         missing = [c for c in JOB_COLUMNS if c not in source_df.columns]

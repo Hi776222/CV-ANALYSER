@@ -1,0 +1,197 @@
+﻿dictionary:
+  project: Smart_CV_Analyzer
+  version: "1.0"
+  language: fr
+  description: Dictionnaire des données des tables Gold du projet.
+
+tables:
+
+  cv_overview:
+    domain: CV Analytics
+    description: Vue globale des statistiques CV.
+    fields:
+      total_cvs:
+        type: long
+        description: Nombre total de CV analysés.
+      cvs_with_skills:
+        type: long
+        description: Nombre de CV contenant au moins une compétence détectée.
+      cvs_without_skills:
+        type: long
+        description: Nombre de CV sans compétence détectée.
+      total_detected_skills:
+        type: long
+        description: Nombre total de compétences détectées.
+      average_skills_per_cv:
+        type: double
+        description: Nombre moyen de compétences détectées par CV.
+      unique_skills:
+        type: integer
+        description: Nombre de compétences distinctes.
+      generated_at:
+        type: timestamp
+        description: Date et heure de génération des statistiques.
+
+  cv_by_format:
+    domain: CV Analytics
+    description: Répartition des CV par format de fichier.
+    fields:
+      file_format:
+        type: string
+        description: Format du fichier CV.
+      cvs_count:
+        type: long
+        description: Nombre de CV dans ce format.
+      percentage:
+        type: double
+        description: Pourcentage de CV dans ce format.
+      generated_at:
+        type: timestamp
+        description: Date et heure de génération.
+
+  cv_skills:
+    domain: CV Analytics
+    description: Statistiques agrégées des compétences.
+    fields:
+      skill:
+        type: string
+        description: Nom de la compétence détectée.
+      candidates_count:
+        type: long
+        description: Nombre de candidats associés à cette compétence.
+      candidate_percentage:
+        type: double
+        description: Pourcentage de candidats possédant cette compétence.
+      generated_at:
+        type: timestamp
+        description: Date et heure de génération.
+
+  cv_skill_distribution:
+    domain: CV Analytics
+    description: Distribution du nombre de compétences par CV.
+    fields:
+      skills_count:
+        type: integer
+        description: Nombre de compétences détectées dans un CV.
+      cvs_count:
+        type: long
+        description: Nombre de CV correspondant à cette quantité.
+      generated_at:
+        type: timestamp
+        description: Date et heure de génération.
+
+  job_market_overview:
+    domain: Job Market
+    description: Indicateurs globaux du marché de l'emploi.
+    fields:
+      total_offers:
+        type: long
+        description: Nombre total d'offres.
+      job_offers:
+        type: long
+        description: Nombre d'offres d'emploi.
+      internship_offers:
+        type: long
+        description: Nombre d'offres de stage.
+      countries_count:
+        type: long
+        description: Nombre de pays représentés.
+      categories_count:
+        type: long
+        description: Nombre de catégories professionnelles.
+      valid_posted_dates:
+        type: long
+        description: Nombre de dates de publication valides.
+      missing_or_invalid_dates:
+        type: long
+        description: Nombre de dates absentes ou invalides.
+
+  job_market_by_category:
+    domain: Job Market
+    description: Nombre d'offres par catégorie.
+    fields:
+      category:
+        type: string
+        description: Catégorie professionnelle.
+      offers_count:
+        type: long
+        description: Nombre d'offres dans cette catégorie.
+
+  job_market_by_country:
+    domain: Job Market
+    description: Nombre d'offres par pays et type.
+    fields:
+      country:
+        type: string
+        description: Pays associé à l'offre.
+      offer_type:
+        type: string
+        description: Type d'offre, par exemple emploi ou stage.
+      offers_count:
+        type: long
+        description: Nombre d'offres correspondantes.
+
+  job_market_by_language:
+    domain: Job Market
+    description: Répartition des offres par langue.
+    fields:
+      language:
+        type: string
+        description: Code ou nom de la langue de l'offre.
+      offers_count:
+        type: long
+        description: Nombre d'offres dans cette langue.
+
+  job_market_by_month:
+    domain: Job Market
+    description: Évolution mensuelle des offres.
+    fields:
+      year:
+        type: integer
+        description: Année de publication.
+      month:
+        type: integer
+        description: Numéro du mois.
+      year_month:
+        type: string
+        description: Période au format année-mois.
+      offers_count:
+        type: long
+        description: Nombre total d'offres durant la période.
+      job_offers:
+        type: long
+        description: Nombre d'offres d'emploi durant la période.
+      internship_offers:
+        type: long
+        description: Nombre d'offres de stage durant la période.
+
+  job_market_by_seniority:
+    domain: Job Market
+    description: Répartition des offres par niveau d'expérience.
+    fields:
+      seniority:
+        type: string
+        description: Niveau d'expérience demandé.
+      offers_count:
+        type: long
+        description: Nombre d'offres correspondant à ce niveau.
+
+  jobs_batch:
+    domain: Batch Processing
+    schema_status: PENDING_INSPECTION
+    description: Dataset batch Gold. Dictionnaire des colonnes à compléter après inspection du schéma.
+
+  job_postings_streaming:
+    domain: Streaming Processing
+    schema_status: PENDING_INSPECTION
+    description: Dataset streaming Gold. Dictionnaire des colonnes à compléter après inspection du schéma.
+
+metadata_conventions:
+  nullable:
+    description: Les colonnes observées dans les schémas Delta peuvent accepter des valeurs nulles.
+  generated_at:
+    description: Horodatage de génération des statistiques.
+  count_fields:
+    description: Champs numériques représentant des volumes ou des effectifs.
+  percentage_fields:
+    description: Champs numériques représentant des proportions en pourcentage.

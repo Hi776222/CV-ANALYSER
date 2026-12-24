@@ -1,0 +1,338 @@
+
+from pathlib import Path
+
+from delta import configure_spark_with_delta_pip
+from pyspark.sql import SparkSession
+from pyspark.sql import functions as F
+from pyspark.sql.window import Window
+
+
+# ============================================================
+# CONFIGURATION
+# ============================================================
+
+BASE_DIR = Path(__file__).resolve().parents[2]
+
+BRONZE_PATH = BASE_DIR / "data/lake/bronze/job_postings_batch"
+SILVER_PATH = BASE_DIR / "data/lake/silver/job_postings_batch"
+
+DATE_FORMATS = [
+    "yyyy-MM-dd",
+    "yyyy-MM-dd HH:mm:ss",
+    "yyyy-MM-dd'T'HH:mm:ss",
+    "MM/dd/yyyy",
+    "dd/MM/yyyy"
+]
+
+
+# ============================================================
+# SPARK SESSION
+# ============================================================
+
+def create_spark():
+    builder = (
+        SparkSession.builder
+        .appName("SmartCV-Jobs-Batch-Bronze-To-Silver")
+        .master("local[2]")
+        .config(
+            "spark.sql.extensions",
+            "io.delta.sql.DeltaSparkSessionExtension"
+        )
+        .config(
+            "spark.sql.catalog.spark_catalog",
+            "org.apache.spark.sql.delta.catalog.DeltaCatalog"
+        )
+        .config("spark.sql.shuffle.partitions", "2")
+    )
+
+    return configure_spark_with_delta_pip(builder).getOrCreate()
+
+
+# ============================================================
+# DATE PARSING
+# ============================================================
+
+def parse_posted_date():
+    parsed = None
+
+    for fmt in DATE_FORMATS:
+        candidate = F.to_timestamp(F.col("posted_at"), fmt)
+
+        parsed = (
+            candidate if parsed is None
+            else F.coalesce(parsed, candidate)
+        )
+
+    return parsed
+
+
+# ============================================================
+# MAIN PIPELINE
+# ============================================================
+
+def main():
+
+    if not BRONZE_PATH.exists():
+        raise FileNotFoundError(
+            f"Batch Bronze not found: {BRONZE_PATH}"
+        )
+
+    if SILVER_PATH.exists():
+        raise FileExistsError(
+            f"Batch Silver already exists: {SILVER_PATH}. "
+            "No data was overwritten."
+        )
+
+    spark = create_spark()
+
+    try:
+        print("\n========================================")
+        print(" SMART CV ANALYZER - JOBS BATCH SILVER")
+        print("========================================")
+
+        # ----------------------------------------------------
+        # 1. READ BRONZE
+        # ----------------------------------------------------
+
+        print("\n[1] Reading Batch Bronze...")
+
+        bronze_df = (
+            spark.read
+            .format("delta")
+            .load(str(BRONZE_PATH))
+        )
+
+        bronze_count = bronze_df.count()
+
+        print(f"Bronze rows: {bronze_count}")
+
+        # ----------------------------------------------------
+        # 2. BASIC CLEANING
+        # ----------------------------------------------------
+
+        print("\n[2] Cleaning data...")
+
+        cleaned_df = bronze_df
+
+        # Trim string columns
+        for column, dtype in cleaned_df.dtypes:
+            if dtype == "string":
+                cleaned_df = cleaned_df.withColumn(
+                    column,
+                    F.trim(F.col(column))
+                )
+
+        # Normalize empty strings to NULL
+        for column, dtype in cleaned_df.dtypes:
+            if dtype == "string":
+                cleaned_df = cleaned_df.withColumn(
+                    column,
+                    F.when(
+                        F.col(column) == "",
+                        None
+                    ).otherwise(F.col(column))
+                )
+
+        # ----------------------------------------------------
+        # 3. INVALID RECORDS
+        # ----------------------------------------------------
+
+        invalid_df = cleaned_df.filter(
+            F.col("job_id").isNull()
+            | (F.col("job_id") == "")
+            | F.col("title").isNull()
+            | (F.col("title") == "")
+        )
+
+        invalid_count = invalid_df.count()
+
+        valid_df = cleaned_df.filter(
+            F.col("job_id").isNotNull()
+            & (F.col("job_id") != "")
+            & F.col("title").isNotNull()
+            & (F.col("title") != "")
+        )
+
+        # ----------------------------------------------------
+        # 4. REMOVE DUPLICATES
+        # ----------------------------------------------------
+
+        print("\n[3] Removing duplicates...")
+
+        window = (
+            Window.partitionBy("job_id")
+            .orderBy(F.col("job_id"))
+        )
+
+        deduplicated_df = (
+            valid_df
+            .withColumn("_row_number", F.row_number().over(window))
+            .filter(F.col("_row_number") == 1)
+            .drop("_row_number")
+        )
+
+        valid_count = valid_df.count()
+        silver_count = deduplicated_df.count()
+        duplicate_count = valid_count - silver_count
+
+        # ----------------------------------------------------
+        # 5. DATE VALIDATION
+        # ----------------------------------------------------
+
+        print("\n[4] Parsing dates...")
+
+        deduplicated_df = deduplicated_df.withColumn(
+            "posted_at_raw",
+            F.col("posted_at")
+        )
+
+        deduplicated_df = deduplicated_df.withColumn(
+            "posted_at",
+            parse_posted_date()
+        )
+
+        deduplicated_df = deduplicated_df.withColumn(
+            "date_valid",
+            F.col("posted_at").isNotNull()
+        )
+
+        # ----------------------------------------------------
+        # 6. DATA STANDARDIZATION
+        # ----------------------------------------------------
+
+        deduplicated_df = (
+            deduplicated_df
+            .withColumn(
+                "country",
+                F.when(
+                    F.col("country").isNotNull(),
+                    F.initcap(F.col("country"))
+                )
+            )
+            .withColumn(
+                "offer_type",
+                F.when(
+                    F.lower(F.col("offer_type")).contains("intern"),
+                    F.lit("Internship")
+                )
+                .when(
+                    F.lower(F.col("offer_type")).contains("job"),
+                    F.lit("Job")
+                )
+                .otherwise(F.col("offer_type"))
+            )
+            .withColumn(
+                "processing_layer",
+                F.lit("silver_batch")
+            )
+        )
+
+        # ----------------------------------------------------
+        # 7. DATA QUALITY REPORT
+        # ----------------------------------------------------
+
+        print("\n[5] Data quality validation...")
+
+        null_job_ids = deduplicated_df.filter(
+            F.col("job_id").isNull()
+        ).count()
+
+        null_titles = deduplicated_df.filter(
+            F.col("title").isNull()
+        ).count()
+
+        invalid_dates = deduplicated_df.filter(
+            ~F.col("date_valid")
+        ).count()
+
+        distinct_ids = (
+            deduplicated_df
+            .select("job_id")
+            .distinct()
+            .count()
+        )
+
+        # ----------------------------------------------------
+        # 8. WRITE SILVER DELTA
+        # ----------------------------------------------------
+
+        print("\n[6] Writing Batch Silver...")
+
+        (
+            deduplicated_df
+            .write
+            .format("delta")
+            .mode("errorifexists")
+            .save(str(SILVER_PATH))
+        )
+
+        # ----------------------------------------------------
+        # 9. RE-READ AND VALIDATE
+        # ----------------------------------------------------
+
+        silver_df = (
+            spark.read
+            .format("delta")
+            .load(str(SILVER_PATH))
+        )
+
+        final_count = silver_df.count()
+        final_distinct = silver_df.select("job_id").distinct().count()
+
+        print("\n========================================")
+        print(" BATCH SILVER VALIDATION REPORT")
+        print("========================================")
+
+        print(f"Bronze rows:          {bronze_count}")
+        print(f"Invalid records:      {invalid_count}")
+        print(f"Valid records:        {valid_count}")
+        print(f"Duplicates removed:   {duplicate_count}")
+        print(f"Silver rows:          {final_count}")
+        print(f"Distinct job IDs:     {final_distinct}")
+        print(f"Null job IDs:         {null_job_ids}")
+        print(f"Null titles:          {null_titles}")
+        print(f"Invalid dates:        {invalid_dates}")
+
+        print("\nCountry distribution:")
+
+        (
+            silver_df
+            .groupBy("country")
+            .count()
+            .orderBy(F.desc("count"))
+            .show(20, truncate=False)
+        )
+
+        print("\nOffer type distribution:")
+
+        (
+            silver_df
+            .groupBy("offer_type")
+            .count()
+            .orderBy(F.desc("count"))
+            .show(truncate=False)
+        )
+
+        # ----------------------------------------------------
+        # 10. FINAL ASSERTIONS
+        # ----------------------------------------------------
+
+        if final_count != final_distinct:
+            raise RuntimeError(
+                "Batch Silver validation failed: duplicate job IDs."
+            )
+
+        if null_job_ids > 0 or null_titles > 0:
+            raise RuntimeError(
+                "Batch Silver validation failed: null mandatory fields."
+            )
+
+        print("\nSUCCESS: Batch Bronze -> Batch Silver completed.")
+        print(f"Silver location: {SILVER_PATH}")
+
+    finally:
+        spark.stop()
+
+
+if __name__ == "__main__":
+    main()

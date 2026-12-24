@@ -22,7 +22,6 @@ from pyspark.sql.functions import (
     to_timestamp,
 )
 
-from delta import configure_spark_with_delta_pip
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -56,9 +55,19 @@ def main():
         )
     )
 
-    spark = configure_spark_with_delta_pip(
-        builder
-    ).getOrCreate()
+    jars = [
+        PROJECT_ROOT / "bigdata" / "jars" / "delta-spark_2.12-3.2.1.jar",
+        PROJECT_ROOT / "bigdata" / "jars" / "delta-storage-3.2.1.jar",
+    ]
+    missing = [str(jar) for jar in jars if not jar.exists()]
+    if missing:
+        raise FileNotFoundError(f"Missing Delta JAR files: {missing}")
+
+    builder = builder.config(
+        "spark.jars",
+        ",".join(str(jar) for jar in jars)
+    )
+    spark = builder.getOrCreate()
 
     spark.sparkContext.setLogLevel("ERROR")
 

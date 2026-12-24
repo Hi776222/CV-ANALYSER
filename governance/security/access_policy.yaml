@@ -1,0 +1,63 @@
+﻿policy:
+  name: Smart_CV_Analyzer_Access_Policy
+  version: "1.0"
+  principle: deny_by_default
+  authorization_model: RBAC
+
+resources:
+  raw_cv:
+    classification: PERSONAL_DATA
+    allowed_roles:
+      - candidate
+      - recruiter
+      - administrator
+    conditions:
+      - candidate_can_access_only_own_cv
+      - recruiter_requires_authorized_candidate_access
+
+  cv_analytics:
+    classification: CONFIDENTIAL_AGGREGATED
+    allowed_roles:
+      - data_analyst
+      - data_engineer
+      - administrator
+
+  job_market_gold:
+    classification: INTERNAL
+    allowed_roles:
+      - data_analyst
+      - data_engineer
+      - administrator
+
+  metadata_catalog:
+    classification: INTERNAL
+    allowed_roles:
+      - data_analyst
+      - data_engineer
+      - administrator
+
+  audit_logs:
+    classification: CONFIDENTIAL
+    allowed_roles:
+      - administrator
+
+  application_secrets:
+    classification: SENSITIVE
+    allowed_roles:
+      - administrator
+
+security_controls:
+  authentication_required: true
+  authorization_required: true
+  deny_unauthorized_access: true
+  enforce_least_privilege: true
+  encrypt_data_in_transit: true
+  protect_secrets_from_source_control: true
+  audit_privileged_actions: true
+  password_storage: secure_password_hashing
+  session_protection: required
+
+note: >
+  This file defines the target access-control policy.
+  Enforcement must be integrated into the application backend,
+  API endpoints and storage services before being considered operational.

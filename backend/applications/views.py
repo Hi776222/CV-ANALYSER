@@ -1,5 +1,5 @@
 ﻿from rest_framework import generics
-from rest_framework.permissions import IsAuthenticated
+from governance.security.permissions import IsCandidateOrAdministrator
 from rest_framework.response import Response
 
 from .models import Application
@@ -10,7 +10,7 @@ class ApplicationListCreateView(generics.ListCreateAPIView):
     """Lister et créer les candidatures de l'utilisateur connecté."""
 
     serializer_class = ApplicationSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsCandidateOrAdministrator]
 
     def get_queryset(self):
         return Application.objects.filter(
@@ -25,7 +25,7 @@ class ApplicationDetailView(generics.RetrieveUpdateAPIView):
     """Consulter ou modifier les notes d'une candidature personnelle."""
 
     serializer_class = ApplicationSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsCandidateOrAdministrator]
 
     def get_queryset(self):
         return Application.objects.filter(

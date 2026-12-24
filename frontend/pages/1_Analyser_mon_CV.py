@@ -37,11 +37,6 @@ sidebar_brand()
 
 st.markdown("""
 <style>
-
-/* =========================================
-   LIGHT THEME
-   ========================================= */
-
 .stApp {
     background: #F5F8FE !important;
     color: #172033 !important;
@@ -54,31 +49,23 @@ section.main li {
     color: #172033;
 }
 
-/* =========================================
-   FILE UPLOADER - COMPLETE FIX
-   ========================================= */
-
-/* Main uploader area */
 [data-testid="stFileUploader"] {
     background: #FFFFFF !important;
     color: #172033 !important;
     border-radius: 14px !important;
 }
 
-/* Dropzone */
 [data-testid="stFileUploaderDropzone"] {
     background: #FFFFFF !important;
     border: 2px dashed #7898D6 !important;
     border-radius: 14px !important;
 }
 
-/* Dropzone text */
 [data-testid="stFileUploaderDropzone"] * {
     color: #172033 !important;
     -webkit-text-fill-color: #172033 !important;
 }
 
-/* Selected file card */
 [data-testid="stFileUploaderFile"],
 [data-testid="stFileUploader"] [class*="uploadedFile"],
 [data-testid="stFileUploader"] [class*="UploadedFile"] {
@@ -91,7 +78,6 @@ section.main li {
     opacity: 1 !important;
 }
 
-/* All selected file text */
 [data-testid="stFileUploaderFile"] *,
 [data-testid="stFileUploader"] [class*="uploadedFile"] *,
 [data-testid="stFileUploader"] [class*="UploadedFile"] * {
@@ -100,21 +86,10 @@ section.main li {
     opacity: 1 !important;
 }
 
-/* Selected filename */
-[data-testid="stFileUploaderFile"] p,
-[data-testid="stFileUploaderFile"] span,
-[data-testid="stFileUploaderFile"] small {
-    color: #172033 !important;
-    -webkit-text-fill-color: #172033 !important;
-    font-weight: 600 !important;
-}
-
-/* File icon */
 [data-testid="stFileUploaderFile"] svg {
     color: #2855B8 !important;
 }
 
-/* Remove file button */
 [data-testid="stFileUploaderFile"] button {
     background: #FFFFFF !important;
     color: #172033 !important;
@@ -122,12 +97,6 @@ section.main li {
     border-radius: 50% !important;
 }
 
-[data-testid="stFileUploaderFile"] button svg {
-    color: #2855B8 !important;
-    fill: #2855B8 !important;
-}
-
-/* Browse button */
 [data-testid="stFileUploader"] button {
     background: #2855B8 !important;
     color: #FFFFFF !important;
@@ -140,10 +109,6 @@ section.main li {
     color: #FFFFFF !important;
     -webkit-text-fill-color: #FFFFFF !important;
 }
-
-/* =========================================
-   TEXT INPUTS
-   ========================================= */
 
 .stTextInput input,
 .stTextArea textarea {
@@ -159,10 +124,6 @@ section.main li {
     color: #172033 !important;
     font-weight: 700 !important;
 }
-
-/* =========================================
-   SELECTBOX
-   ========================================= */
 
 .stSelectbox [data-baseweb="select"] > div {
     background: #FFFFFF !important;
@@ -184,10 +145,6 @@ section.main li {
     color: #172033 !important;
 }
 
-/* =========================================
-   BUTTONS
-   ========================================= */
-
 .stApp .stButton > button,
 .stApp .stFormSubmitButton > button,
 .stApp .stLinkButton > a {
@@ -208,10 +165,6 @@ section.main li {
     background: #193F94 !important;
 }
 
-/* =========================================
-   SUCCESS MESSAGES
-   ========================================= */
-
 [data-testid="stAlert"] {
     background: #17633B !important;
     border: 1px solid #17633B !important;
@@ -222,10 +175,6 @@ section.main li {
     color: #FFFFFF !important;
     -webkit-text-fill-color: #FFFFFF !important;
 }
-
-/* =========================================
-   METRICS
-   ========================================= */
 
 [data-testid="stMetric"] {
     background: #FFFFFF !important;
@@ -239,10 +188,6 @@ section.main li {
     color: #14264B !important;
 }
 
-/* =========================================
-   EXPANDER - OCR
-   ========================================= */
-
 [data-testid="stExpander"] {
     background: #FFFFFF !important;
     border: 1px solid #CCD6E6 !important;
@@ -255,7 +200,6 @@ section.main li {
     color: #172033 !important;
 }
 
-/* OCR extracted text */
 .stTextArea textarea,
 .stTextArea textarea:disabled {
     background: #FFFFFF !important;
@@ -267,16 +211,11 @@ section.main li {
     border: 1px solid #AAB8CE !important;
 }
 
-/* =========================================
-   FOOTER
-   ========================================= */
-
 .footer {
     color: #46536B !important;
     text-align: center;
     padding-top: 2rem;
 }
-
 </style>
 """, unsafe_allow_html=True)
 
@@ -286,7 +225,6 @@ section.main li {
 # =====================================================
 
 def show_success(message):
-
     st.markdown(
         f"""
         <div style="
@@ -320,7 +258,6 @@ if not st.session_state.get("access_token"):
     with st.container(border=True):
 
         st.subheader("Connexion")
-
         st.caption("Connectez-vous pour analyser votre CV.")
 
         with st.form("login_form"):
@@ -340,13 +277,10 @@ if not st.session_state.get("access_token"):
         if login_clicked:
 
             if not username or not password:
-
                 st.warning("Veuillez saisir vos identifiants.")
 
             else:
-
                 try:
-
                     tokens = api.login(username, password)
 
                     st.session_state["access_token"] = tokens["access"]
@@ -364,7 +298,6 @@ if not st.session_state.get("access_token"):
                     )
 
                     if exc.response is not None:
-
                         try:
                             message = exc.response.json().get(
                                 "detail",
@@ -418,7 +351,6 @@ if uploaded_file is not None:
     file_size_mb = uploaded_file.size / (1024 * 1024)
 
     st.write(f"**Document :** {uploaded_file.name}")
-
     st.write(f"**Taille :** {file_size_mb:.2f} MB")
 
     if uploaded_file.size > 10 * 1024 * 1024:
@@ -432,15 +364,12 @@ if uploaded_file is not None:
     ):
 
         try:
-
             with st.spinner(
                 "Extraction du texte et détection des compétences..."
             ):
-
                 cv_result = api.upload_cv(uploaded_file)
 
             st.session_state["cv_result"] = cv_result
-
             st.session_state.pop("recommendations", None)
 
             st.rerun()
@@ -450,7 +379,6 @@ if uploaded_file is not None:
             message = "Impossible de communiquer avec le serveur."
 
             if exc.response is not None:
-
                 try:
                     message = exc.response.json()
                 except ValueError:
@@ -486,46 +414,48 @@ if cv_result:
         col1, col2, col3 = st.columns(3)
 
         with col1:
-
             st.metric(
                 "CV ID",
                 cv_result.get("id", "-"),
             )
 
         with col2:
-
             st.metric(
                 "Texte extrait",
                 f'{cv_result.get("text_length", 0):,} caractères',
             )
 
+        # Skills: display original expressions from the CV.
+        original_skills = cv_result.get("original_skills") or []
+
+        # Compatibility fallback for older API responses.
+        if not original_skills:
+            extracted_data = cv_result.get("extracted_data") or {}
+            original_skills = extracted_data.get("original_skills") or []
+
         with col3:
-
-            skills = cv_result.get("skills") or []
-
             st.metric(
                 "Compétences détectées",
-                len(skills),
+                len(original_skills),
             )
 
-        # SKILLS
         st.subheader("Vos compétences")
 
-        if skills:
-
-            st.write(" · ".join(skills))
-
+        if original_skills:
+            st.write(" · ".join(original_skills))
         else:
-
-            st.warning("Aucune compétence détectée.")
+            st.warning(
+                "Aucune compétence originale détectée. "
+                "Vérifiez la configuration de l'extraction."
+            )
 
         # OCR TEXT
+
         with st.expander("Consulter le texte extrait"):
 
             extracted_text = cv_result.get("extracted_text") or ""
 
             if extracted_text.strip():
-
                 st.text_area(
                     "Contenu extrait de votre CV",
                     value=extracted_text,
@@ -533,13 +463,11 @@ if cv_result:
                     disabled=True,
                     key="extracted_cv_text",
                 )
-
             else:
-
                 st.warning("Aucun texte extrait de ce document.")
 
         # =================================================
-        # 4. JOB RECOMMENDATIONS
+        # 4. STREAMING JOB RECOMMENDATIONS
         # =================================================
 
         st.divider()
@@ -572,12 +500,10 @@ if cv_result:
         ):
 
             try:
-
                 with st.spinner(
-                    "Calcul des scores et recherche des meilleures offres..."
+                    "Recherche des offres et calcul des scores de correspondance..."
                 ):
-
-                    result = api.generate_recommendations(
+                    result = api.generate_streaming_recommendations(
                         cv_id=cv_result["id"],
                         country=(
                             "Morocco"
@@ -588,7 +514,6 @@ if cv_result:
                     )
 
                 st.session_state["recommendations"] = result
-
                 st.rerun()
 
             except requests.RequestException as exc:
@@ -596,7 +521,6 @@ if cv_result:
                 message = "Impossible de générer les recommandations."
 
                 if exc.response is not None:
-
                     try:
                         message = exc.response.json()
                     except ValueError:
@@ -620,14 +544,12 @@ if recommendations:
     col1, col2 = st.columns(2)
 
     with col1:
-
         st.metric(
             "Offres analysées",
             recommendations.get("total_jobs_analyzed", 0),
         )
 
     with col2:
-
         st.metric(
             "Recommandations",
             recommendations.get("total_recommendations", 0),
@@ -652,7 +574,6 @@ if recommendations:
                 col1, col2 = st.columns([4, 1])
 
                 with col1:
-
                     st.markdown(
                         f"### {index}. "
                         f"{item.get('job_title') or 'Offre'}"
@@ -664,7 +585,6 @@ if recommendations:
                     )
 
                 with col2:
-
                     st.metric(
                         "Match",
                         f"{score:.1f}%",
@@ -677,7 +597,6 @@ if recommendations:
                 info_col1, info_col2 = st.columns(2)
 
                 with info_col1:
-
                     st.write(
                         f"**Localisation :** "
                         f"{item.get('job_location') or 'Non renseignée'}"
@@ -689,7 +608,6 @@ if recommendations:
                     )
 
                 with info_col2:
-
                     st.write(
                         f"**Type :** "
                         f"{item.get('offer_type') or 'Non renseigné'}"
@@ -701,7 +619,6 @@ if recommendations:
                     )
 
                 matched = item.get("matched_skills") or []
-
                 missing = item.get("missing_skills") or []
 
                 st.write("**Compétences correspondantes :**")
@@ -721,7 +638,6 @@ if recommendations:
                 )
 
                 with st.expander("Détails de la recommandation"):
-
                     st.write(
                         item.get("explanation") or "Aucun détail."
                     )
@@ -732,7 +648,6 @@ if recommendations:
                     isinstance(job_url, str)
                     and job_url.startswith(("http://", "https://"))
                 ):
-
                     st.link_button(
                         "Consulter l'offre",
                         job_url,
