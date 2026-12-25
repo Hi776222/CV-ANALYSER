@@ -1,666 +1,173 @@
-
-import os
-import sys
+import html
+import unicodedata
 
 import requests
 import streamlit as st
 
-FRONTEND_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-
-if FRONTEND_DIR not in sys.path:
-    sys.path.insert(0, FRONTEND_DIR)
-
 from styles import apply_styles, sidebar_brand
-from services.api_client import APIClient
+from services.auth import require_auth, logout_button
+from services.cv_advisor import show_offer_advice, show_adapted_cv
 
-
-# =====================================================
-# CONFIGURATION
-# =====================================================
-
-API_URL = os.getenv("DJANGO_API_URL", "http://127.0.0.1:8000")
-api = APIClient(API_URL)
-
-st.set_page_config(
-    page_title="Analyser mon CV | Smart CV",
-    page_icon="📄",
-    layout="wide",
-)
-
+st.set_page_config(page_title="Analyser mon CV | Smart CV", page_icon="📄", layout="wide")
 apply_styles()
+api = require_auth()
 sidebar_brand()
+logout_button()
 
-
-# =====================================================
-# CSS - PAGE ANALYSER CV
-# =====================================================
-
-st.markdown("""
-<style>
-.stApp {
-    background: #F5F8FE !important;
-    color: #172033 !important;
-}
-
-section.main p,
-section.main label,
-section.main span,
-section.main li {
-    color: #172033;
-}
-
-[data-testid="stFileUploader"] {
-    background: #FFFFFF !important;
-    color: #172033 !important;
-    border-radius: 14px !important;
-}
-
-[data-testid="stFileUploaderDropzone"] {
-    background: #FFFFFF !important;
-    border: 2px dashed #7898D6 !important;
-    border-radius: 14px !important;
-}
-
-[data-testid="stFileUploaderDropzone"] * {
-    color: #172033 !important;
-    -webkit-text-fill-color: #172033 !important;
-}
-
-[data-testid="stFileUploaderFile"],
-[data-testid="stFileUploader"] [class*="uploadedFile"],
-[data-testid="stFileUploader"] [class*="UploadedFile"] {
-    background: #FFFFFF !important;
-    background-color: #FFFFFF !important;
-    color: #172033 !important;
-    border: 1px solid #CBD5E1 !important;
-    border-radius: 12px !important;
-    box-shadow: none !important;
-    opacity: 1 !important;
-}
-
-[data-testid="stFileUploaderFile"] *,
-[data-testid="stFileUploader"] [class*="uploadedFile"] *,
-[data-testid="stFileUploader"] [class*="UploadedFile"] * {
-    color: #172033 !important;
-    -webkit-text-fill-color: #172033 !important;
-    opacity: 1 !important;
-}
-
-[data-testid="stFileUploaderFile"] svg {
-    color: #2855B8 !important;
-}
-
-[data-testid="stFileUploaderFile"] button {
-    background: #FFFFFF !important;
-    color: #172033 !important;
-    border: 1px solid #CBD5E1 !important;
-    border-radius: 50% !important;
-}
-
-[data-testid="stFileUploader"] button {
-    background: #2855B8 !important;
-    color: #FFFFFF !important;
-    -webkit-text-fill-color: #FFFFFF !important;
-    border: 1px solid #2855B8 !important;
-    border-radius: 9px !important;
-}
-
-[data-testid="stFileUploader"] button * {
-    color: #FFFFFF !important;
-    -webkit-text-fill-color: #FFFFFF !important;
-}
-
-.stTextInput input,
-.stTextArea textarea {
-    background: #FFFFFF !important;
-    color: #172033 !important;
-    -webkit-text-fill-color: #172033 !important;
-    border: 1px solid #AAB8CE !important;
-}
-
-.stTextInput label,
-.stTextArea label,
-.stSelectbox label {
-    color: #172033 !important;
-    font-weight: 700 !important;
-}
-
-.stSelectbox [data-baseweb="select"] > div {
-    background: #FFFFFF !important;
-    color: #172033 !important;
-    border-color: #AAB8CE !important;
-}
-
-.stSelectbox [data-baseweb="select"] * {
-    color: #172033 !important;
-    -webkit-text-fill-color: #172033 !important;
-}
-
-[data-baseweb="popover"],
-[data-baseweb="menu"] {
-    background: #FFFFFF !important;
-}
-
-[data-baseweb="menu"] * {
-    color: #172033 !important;
-}
-
-.stApp .stButton > button,
-.stApp .stFormSubmitButton > button,
-.stApp .stLinkButton > a {
-    background: #2855B8 !important;
-    color: #FFFFFF !important;
-    border: 1px solid #2855B8 !important;
-    border-radius: 10px !important;
-    font-weight: 700 !important;
-}
-
-.stApp .stButton > button *,
-.stApp .stFormSubmitButton > button * {
-    color: #FFFFFF !important;
-    -webkit-text-fill-color: #FFFFFF !important;
-}
-
-.stApp .stButton > button:hover {
-    background: #193F94 !important;
-}
-
-[data-testid="stAlert"] {
-    background: #17633B !important;
-    border: 1px solid #17633B !important;
-    border-radius: 10px !important;
-}
-
-[data-testid="stAlert"] * {
-    color: #FFFFFF !important;
-    -webkit-text-fill-color: #FFFFFF !important;
-}
-
-[data-testid="stMetric"] {
-    background: #FFFFFF !important;
-    border: 1px solid #CCD6E6 !important;
-    border-radius: 13px !important;
-    padding: 1rem !important;
-}
-
-[data-testid="stMetricLabel"],
-[data-testid="stMetricValue"] {
-    color: #14264B !important;
-}
-
-[data-testid="stExpander"] {
-    background: #FFFFFF !important;
-    border: 1px solid #CCD6E6 !important;
-    border-radius: 12px !important;
-}
-
-[data-testid="stExpander"] summary,
-[data-testid="stExpander"] summary *,
-[data-testid="stExpander"] p {
-    color: #172033 !important;
-}
-
-.stTextArea textarea,
-.stTextArea textarea:disabled {
-    background: #FFFFFF !important;
-    color: #172033 !important;
-    -webkit-text-fill-color: #172033 !important;
-    opacity: 1 !important;
-    font-size: 14px !important;
-    line-height: 1.7 !important;
-    border: 1px solid #AAB8CE !important;
-}
-
-.footer {
-    color: #46536B !important;
-    text-align: center;
-    padding-top: 2rem;
-}
+st.markdown("""<style>
+.top { background:linear-gradient(125deg,#101B3D 0%,#2449D8 100%); border-radius:22px; padding:2rem 2.2rem; margin-bottom:1.4rem; }
+.stApp .top h1 { color:#FFF; margin:0; padding:0; font-size:2rem; }
+.stApp .top p { color:#D5DEFF; margin:.5rem 0 0; }
+.stats, .skills { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; margin-bottom:14px; }
+.box { background:#FFF; border:1px solid #E1E6F2; border-radius:16px; padding:1.1rem 1.25rem; }
+.box small { color:#5B678A; display:block; }
+.box strong { font-size:1.7rem; color:#2449D8; }
+.box h4 { margin:0 0 .7rem; padding:0; font-size:1rem; }
+.chip { display:inline-block; padding:5px 12px; margin:0 6px 7px 0; border-radius:20px; font-size:.82rem; font-weight:600; background:#EDF1FF; color:#1A36A8; }
+.chip.green { background:#DDF7EE; color:#08735A; }
+.chip.orange { background:#FFF0DC; color:#8A4B00; }
+.job { background:#FFF; border:1px solid #E1E6F2; border-radius:18px; padding:1.3rem 1.4rem; margin-bottom:14px; }
+.job:hover { border-color:#2449D8; }
+.job-top { display:flex; justify-content:space-between; gap:1rem; }
+.job h3 { margin:0 0 .25rem; padding:0; font-size:1.12rem; line-height:1.4; }
+.meta { color:#5B678A; margin:0 0 .8rem; font-size:.92rem; }
+.ring { flex:0 0 68px; height:68px; border-radius:50%; display:grid; place-items:center; background:conic-gradient(#2449D8 var(--p),#E6EBF8 0); }
+.ring span { width:54px; height:54px; border-radius:50%; background:#FFF; display:grid; place-items:center; font-weight:800; font-size:.88rem; }
+.job details { margin:.4rem 0 .8rem; color:#43507A; font-size:.88rem; }
+.stApp .job a.apply { display:inline-block; background:#2449D8; color:#FFF; padding:8px 18px; border-radius:10px; font-weight:700; text-decoration:none; }
 </style>
-""", unsafe_allow_html=True)
+<div class="top"><h1>Analyser mon CV</h1>
+<p>Importez votre CV, vérifiez vos compétences et trouvez les offres adaptées.</p></div>""", unsafe_allow_html=True)
 
 
-# =====================================================
-# DISPLAY HELPERS
-# =====================================================
+def esc(value):
+    return html.escape(str(value))
 
-def show_success(message):
+
+def chips(items, color=""):
+    return "".join(f'<span class="chip {color}">{esc(i)}</span>' for i in items)
+
+
+def error_message(exc, default):
+    if exc.response is not None:
+        try:
+            return exc.response.json()
+        except ValueError:
+            pass
+    return default
+
+
+def classify(skills):
+    soft = ("equipe", "team", "probleme", "problem", "organisation", "temps", "time",
+            "communication", "rigueur", "rigou", "autonom", "adapt", "serieu", "motiv",
+            "ponctu", "dynami", "leadership", "relationnel")
+    groups = {"Techniques": [], "Transversales": [], "Langues": []}
+    for skill in skills:
+        key = unicodedata.normalize("NFKD", skill.lower()).encode("ascii", "ignore").decode()
+        if key in ("francais", "arabe", "anglais"):
+            groups["Langues"].append(skill)
+        elif any(word in key for word in soft):
+            groups["Transversales"].append(skill)
+        else:
+            groups["Techniques"].append(skill)
+    return groups
+
+
+def job_card(item):
+    score = max(0.0, min(float(item.get("score") or 0), 100.0))
+    meta = [item.get("company"), item.get("job_location"), item.get("offer_type"), item.get("salary")]
+    body = ""
+    if item.get("matched_skills"):
+        body += "<div>" + chips(item["matched_skills"], "green") + "</div>"
+    if item.get("missing_skills"):
+        body += "<div><small>À développer</small><br>" + chips(item["missing_skills"], "orange") + "</div>"
+    if item.get("explanation"):
+        body += f'<details><summary>Pourquoi cette offre ?</summary>{esc(item["explanation"])}</details>'
+    url = item.get("job_url")
+    if isinstance(url, str) and url.startswith(("http://", "https://")):
+        body += f'<a class="apply" href="{esc(url)}" target="_blank" rel="noopener">Consulter l’offre</a>'
     st.markdown(
-        f"""
-        <div style="
-            background:#17633B;
-            color:white;
-            padding:15px 18px;
-            border-radius:10px;
-            font-weight:600;
-            margin:10px 0 15px 0;
-        ">
-            <span style="color:white !important;">
-                ✓ {message}
-            </span>
-        </div>
-        """,
+        f'<div class="job"><div class="job-top"><div><h3>{esc(item.get("job_title") or "Offre")}</h3>'
+        f'<p class="meta">{", ".join(esc(m) for m in meta if m)}</p></div>'
+        f'<div class="ring" style="--p:{score}%"><span>{score:.0f}%</span></div></div>{body}</div>',
         unsafe_allow_html=True,
     )
 
 
-# =====================================================
-# 1. AUTHENTICATION
-# =====================================================
-
-st.markdown(
-    '<div class="section-heading">Votre espace personnel</div>',
-    unsafe_allow_html=True,
-)
-
-if not st.session_state.get("access_token"):
-
-    with st.container(border=True):
-
-        st.subheader("Connexion")
-        st.caption("Connectez-vous pour analyser votre CV.")
-
-        with st.form("login_form"):
-
-            username = st.text_input("Nom d'utilisateur")
-
-            password = st.text_input(
-                "Mot de passe",
-                type="password",
-            )
-
-            login_clicked = st.form_submit_button(
-                "Se connecter",
-                use_container_width=True,
-            )
-
-        if login_clicked:
-
-            if not username or not password:
-                st.warning("Veuillez saisir vos identifiants.")
-
-            else:
-                try:
-                    tokens = api.login(username, password)
-
-                    st.session_state["access_token"] = tokens["access"]
-
-                    st.session_state["refresh_token"] = tokens.get(
-                        "refresh"
-                    )
-
-                    st.rerun()
-
-                except requests.RequestException as exc:
-
-                    message = (
-                        "Identifiants incorrects ou serveur indisponible."
-                    )
-
-                    if exc.response is not None:
-                        try:
-                            message = exc.response.json().get(
-                                "detail",
-                                message,
-                            )
-                        except (ValueError, AttributeError):
-                            pass
-
-                    st.error(message)
-
-    st.stop()
-
-
-show_success("Vous êtes connecté.")
-
-if st.button("Se déconnecter"):
-
-    st.session_state.pop("access_token", None)
-    st.session_state.pop("refresh_token", None)
-    st.session_state.pop("cv_result", None)
-    st.session_state.pop("recommendations", None)
-
-    st.rerun()
-
-
-# =====================================================
-# 2. CV UPLOAD
-# =====================================================
-
-st.markdown(
-    '<div class="section-heading">Importer votre CV</div>',
-    unsafe_allow_html=True,
-)
-
-st.markdown(
-    '<div class="section-subtitle">'
-    'Formats acceptés : PDF, DOCX, JPG, JPEG et PNG '
-    '· Taille maximale : 10 MB'
-    '</div>',
-    unsafe_allow_html=True,
-)
-
 uploaded_file = st.file_uploader(
-    "Glissez votre CV ici ou choisissez un fichier",
+    "Votre CV (PDF, DOCX, JPG ou PNG, 10 MB maximum)",
     type=["pdf", "docx", "jpg", "jpeg", "png"],
     key="cv_uploader",
 )
 
 if uploaded_file is not None:
-
-    file_size_mb = uploaded_file.size / (1024 * 1024)
-
-    st.write(f"**Document :** {uploaded_file.name}")
-    st.write(f"**Taille :** {file_size_mb:.2f} MB")
-
     if uploaded_file.size > 10 * 1024 * 1024:
-
         st.error("Le fichier dépasse la limite de 10 MB.")
-
-    elif st.button(
-        "Analyser mon CV",
-        type="primary",
-        use_container_width=True,
-    ):
-
+    elif st.button("Analyser mon CV", type="primary", use_container_width=True):
         try:
-            with st.spinner(
-                "Extraction du texte et détection des compétences..."
-            ):
-                cv_result = api.upload_cv(uploaded_file)
-
-            st.session_state["cv_result"] = cv_result
+            with st.spinner("Extraction du texte et détection des compétences..."):
+                st.session_state["cv_result"] = api.upload_cv(uploaded_file)
             st.session_state.pop("recommendations", None)
-
             st.rerun()
-
         except requests.RequestException as exc:
-
-            message = "Impossible de communiquer avec le serveur."
-
-            if exc.response is not None:
-                try:
-                    message = exc.response.json()
-                except ValueError:
-                    pass
-
-            st.error(f"Erreur lors de l'analyse : {message}")
-
-
-# =====================================================
-# 3. CV ANALYSIS RESULTS
-# =====================================================
+            st.error(f"Erreur lors de l'analyse : {error_message(exc, 'serveur injoignable')}")
 
 cv_result = st.session_state.get("cv_result")
 
-if cv_result:
+if cv_result and cv_result.get("status") != "analyzed":
+    st.error(cv_result.get("error_message") or "L'analyse du CV a échoué.")
 
-    st.divider()
+elif cv_result:
+    skills = (cv_result.get("original_skills")
+              or (cv_result.get("extracted_data") or {}).get("original_skills") or [])
+    groups = classify(skills)
 
-    st.markdown(
-        '<div class="section-heading">Résultat de votre analyse</div>',
-        unsafe_allow_html=True,
-    )
+    st.header("Vos compétences")
+    stats = [("Compétences détectées", len(skills)), ("Techniques", len(groups["Techniques"])),
+             ("Transversales", len(groups["Transversales"]))]
+    st.markdown('<div class="stats">' + "".join(
+        f'<div class="box"><small>{label}</small><strong>{value}</strong></div>' for label, value in stats
+    ) + "</div>", unsafe_allow_html=True)
 
-    if cv_result.get("status") != "analyzed":
-
-        st.error(
-            cv_result.get("error_message")
-            or "L'analyse du CV a échoué."
-        )
-
+    if skills:
+        st.markdown('<div class="skills">' + "".join(
+            f'<div class="box"><h4>{title}</h4>{chips(items)}</div>' for title, items in groups.items() if items
+        ) + "</div>", unsafe_allow_html=True)
     else:
+        st.warning("Aucune compétence détectée dans ce CV.")
 
-        col1, col2, col3 = st.columns(3)
+    with st.expander("Consulter le texte extrait"):
+        st.text_area("Contenu extrait", cv_result.get("extracted_text") or "", height=400, disabled=True)
 
-        with col1:
-            st.metric(
-                "CV ID",
-                cv_result.get("id", "-"),
-            )
+    st.header("Trouver des offres")
+    col1, col2 = st.columns(2)
+    country = col1.selectbox("Pays des offres", ["Maroc", "Tous les pays"])
+    top_n = col2.selectbox("Nombre de recommandations", [5, 10, 20], index=1)
 
-        with col2:
-            st.metric(
-                "Texte extrait",
-                f'{cv_result.get("text_length", 0):,} caractères',
-            )
-
-        # Skills: display original expressions from the CV.
-        original_skills = cv_result.get("original_skills") or []
-
-        # Compatibility fallback for older API responses.
-        if not original_skills:
-            extracted_data = cv_result.get("extracted_data") or {}
-            original_skills = extracted_data.get("original_skills") or []
-
-        with col3:
-            st.metric(
-                "Compétences détectées",
-                len(original_skills),
-            )
-
-        st.subheader("Vos compétences")
-
-        if original_skills:
-            st.write(" · ".join(original_skills))
-        else:
-            st.warning(
-                "Aucune compétence originale détectée. "
-                "Vérifiez la configuration de l'extraction."
-            )
-
-        # OCR TEXT
-
-        with st.expander("Consulter le texte extrait"):
-
-            extracted_text = cv_result.get("extracted_text") or ""
-
-            if extracted_text.strip():
-                st.text_area(
-                    "Contenu extrait de votre CV",
-                    value=extracted_text,
-                    height=500,
-                    disabled=True,
-                    key="extracted_cv_text",
+    if st.button("Trouver les offres", type="primary", use_container_width=True):
+        try:
+            with st.spinner("Calcul des correspondances, cela peut prendre quelques minutes..."):
+                st.session_state["recommendations"] = api.generate_streaming_recommendations(
+                    cv_id=cv_result["id"],
+                    country="Morocco" if country == "Maroc" else None,
+                    top_n=top_n,
                 )
-            else:
-                st.warning("Aucun texte extrait de ce document.")
-
-        # =================================================
-        # 4. STREAMING JOB RECOMMENDATIONS
-        # =================================================
-
-        st.divider()
-
-        st.markdown(
-            '<div class="section-heading">'
-            'Vos opportunités professionnelles'
-            '</div>',
-            unsafe_allow_html=True,
-        )
-
-        country = st.selectbox(
-            "Pays des offres",
-            options=["Morocco", "All countries"],
-            format_func=lambda value: (
-                "Maroc" if value == "Morocco" else "Tous les pays"
-            ),
-        )
-
-        top_n = st.selectbox(
-            "Nombre de recommandations",
-            options=[5, 10, 20],
-            index=1,
-        )
-
-        if st.button(
-            "Trouver les offres",
-            type="primary",
-            use_container_width=True,
-        ):
-
-            try:
-                with st.spinner(
-                    "Recherche des offres et calcul des scores de correspondance..."
-                ):
-                    result = api.generate_streaming_recommendations(
-                        cv_id=cv_result["id"],
-                        country=(
-                            "Morocco"
-                            if country == "Morocco"
-                            else None
-                        ),
-                        top_n=top_n,
-                    )
-
-                st.session_state["recommendations"] = result
-                st.rerun()
-
-            except requests.RequestException as exc:
-
-                message = "Impossible de générer les recommandations."
-
-                if exc.response is not None:
-                    try:
-                        message = exc.response.json()
-                    except ValueError:
-                        pass
-
-                st.error(f"Erreur : {message}")
-
-
-# =====================================================
-# 5. DISPLAY RECOMMENDATIONS
-# =====================================================
+        except requests.RequestException as exc:
+            st.error(f"Erreur : {error_message(exc, 'Impossible de générer les recommandations.')}")
 
 recommendations = st.session_state.get("recommendations")
 
 if recommendations:
-
-    st.divider()
-
-    st.subheader("Les offres qui correspondent à votre profil")
-
-    col1, col2 = st.columns(2)
-
-    with col1:
-        st.metric(
-            "Offres analysées",
-            recommendations.get("total_jobs_analyzed", 0),
-        )
-
-    with col2:
-        st.metric(
-            "Recommandations",
-            recommendations.get("total_recommendations", 0),
-        )
-
     results = recommendations.get("results") or []
+    st.header(f"{len(results)} offre(s) pour votre profil")
+    st.caption(f'{recommendations.get("total_jobs_analyzed", 0)} offres analysées')
 
     if not results:
-
-        st.warning(
-            "Aucune recommandation trouvée pour ce profil."
-        )
-
-    else:
-
-        for index, item in enumerate(results, start=1):
-
-            score = float(item.get("score") or 0)
-
-            with st.container(border=True):
-
-                col1, col2 = st.columns([4, 1])
-
-                with col1:
-                    st.markdown(
-                        f"### {index}. "
-                        f"{item.get('job_title') or 'Offre'}"
-                    )
-
-                    st.write(
-                        f"**Entreprise :** "
-                        f"{item.get('company') or 'Non renseignée'}"
-                    )
-
-                with col2:
-                    st.metric(
-                        "Match",
-                        f"{score:.1f}%",
-                    )
-
-                st.progress(
-                    max(0.0, min(score / 100, 1.0))
-                )
-
-                info_col1, info_col2 = st.columns(2)
-
-                with info_col1:
-                    st.write(
-                        f"**Localisation :** "
-                        f"{item.get('job_location') or 'Non renseignée'}"
-                    )
-
-                    st.write(
-                        f"**Pays :** "
-                        f"{item.get('job_country') or 'Non renseigné'}"
-                    )
-
-                with info_col2:
-                    st.write(
-                        f"**Type :** "
-                        f"{item.get('offer_type') or 'Non renseigné'}"
-                    )
-
-                    st.write(
-                        f"**Salaire :** "
-                        f"{item.get('salary') or 'Non communiqué'}"
-                    )
-
-                matched = item.get("matched_skills") or []
-                missing = item.get("missing_skills") or []
-
-                st.write("**Compétences correspondantes :**")
-
-                st.write(
-                    ", ".join(matched)
-                    if matched
-                    else "Aucune détectée"
-                )
-
-                st.write("**Compétences à développer :**")
-
-                st.write(
-                    ", ".join(missing)
-                    if missing
-                    else "Aucune indiquée"
-                )
-
-                with st.expander("Détails de la recommandation"):
-                    st.write(
-                        item.get("explanation") or "Aucun détail."
-                    )
-
-                job_url = item.get("job_url")
-
-                if (
-                    isinstance(job_url, str)
-                    and job_url.startswith(("http://", "https://"))
-                ):
-                    st.link_button(
-                        "Consulter l'offre",
-                        job_url,
-                    )
-
-
-# =====================================================
-# 6. FOOTER
-# =====================================================
-
-st.markdown(
-    '<div class="footer">'
-    'SMART CV ANALYZER · YOUR CAREER, SMARTER'
-    '</div>',
-    unsafe_allow_html=True,
-)
+        st.info("Aucune offre trouvée. Essayez « Tous les pays ».")
+    consent = bool(results) and st.checkbox(
+        "J’accepte que le texte de mon CV soit envoyé à Groq (IA externe) pour obtenir des conseils.")
+    for index, item in enumerate(results):
+        job_card(item)
+        if cv_result and cv_result.get("status") == "analyzed":
+            show_offer_advice(cv_result, item, index, consent)
+            show_adapted_cv(cv_result, item, index, consent)

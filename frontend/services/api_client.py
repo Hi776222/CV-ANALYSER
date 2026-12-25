@@ -8,7 +8,7 @@ import streamlit as st
 class APIClient:
     """Client centralisé pour communiquer avec le backend Django REST."""
 
-    def __init__(self, base_url=None, timeout=45):
+    def __init__(self, base_url=None, timeout=300):
         self.base_url = (
             base_url or os.getenv("DJANGO_API_URL", "http://127.0.0.1:8000")
         ).rstrip("/")

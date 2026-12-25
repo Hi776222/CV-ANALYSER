@@ -1,7 +1,18 @@
-
 import streamlit as st
 
 from services.api_client import APIClient, APIError
+
+
+HERO = """
+<div class="hero">
+<h1>Votre CV mérite la bonne offre</h1>
+<p>Importez votre CV, découvrez vos compétences et trouvez les offres qui vous correspondent.</p>
+<div class="scan">
+<i style="width:55%"></i><i style="width:90%"></i><i style="width:75%"></i>
+<span>Python</span><span>SQL</span><span>Machine Learning</span>
+</div>
+</div>
+"""
 
 
 def require_auth():
@@ -19,8 +30,20 @@ def require_auth():
 
         return api
 
-    st.title("SMART CV ANALYZER")
-    st.subheader("Bienvenue")
+    hero_col, form_col = st.columns([1, 1.1], gap="large")
+
+    with hero_col:
+        st.markdown(HERO, unsafe_allow_html=True)
+
+    with form_col:
+        _auth_forms(api)
+
+    st.stop()
+
+
+def _auth_forms(api):
+    st.title("Bienvenue")
+    st.write("Connectez-vous, ou créez votre compte en une minute.")
 
     login_tab, register_tab = st.tabs(
         ["Se connecter", "Créer un compte"]
@@ -52,8 +75,9 @@ def require_auth():
 
     with register_tab:
         with st.form("register_form"):
-            first_name = st.text_input("Prénom")
-            last_name = st.text_input("Nom")
+            col1, col2 = st.columns(2)
+            first_name = col1.text_input("Prénom")
+            last_name = col2.text_input("Nom")
             email = st.text_input("Email")
             new_username = st.text_input("Nom d'utilisateur")
             new_password = st.text_input(
@@ -97,8 +121,6 @@ def require_auth():
                     )
                 except Exception as exc:
                     st.error(str(exc))
-
-    st.stop()
 
 
 def logout_button():

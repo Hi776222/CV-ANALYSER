@@ -1,5 +1,4 @@
-﻿
-import logging
+﻿import logging
 from pathlib import Path
 
 from django.db import transaction
@@ -80,6 +79,7 @@ def get_streaming_spark():
                 "org.apache.spark.sql.delta.catalog.DeltaCatalog",
             )
             .config("spark.sql.shuffle.partitions", "2")
+            .config("spark.local.dir", "C:/spark-temp")
         )
 
         _streaming_spark = (
@@ -436,6 +436,7 @@ class StreamingRecommendationsView(APIView):
                         "job_id": str(row["job_id"]),
                         "job_title": title,
                         "title": title,
+                        "description": description,
                         "company": company,
                         "job_location": job_location,
                         "location": job_location,
