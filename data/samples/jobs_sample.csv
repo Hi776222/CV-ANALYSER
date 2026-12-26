@@ -1,0 +1,12 @@
+
+job_id,title,company,location,country,category,seniority,language,offer_type,posted_date,skills,description
+JOB001,Data Engineer,Capgemini,Casablanca,Morocco,Data Engineering,Junior,fr,Job,2026-12-01,"Python;SQL;Spark;Kafka",Develop data pipelines and manage big data platforms.
+JOB002,Data Scientist,Orange,Rabat,Morocco,Data Science,Junior,fr,Job,2026-12-03,"Python;Machine Learning;Pandas;SQL",Build predictive models and analyze business data.
+JOB003,AI Intern,IBM,Casablanca,Morocco,Artificial Intelligence,Internship,en,Internship,2026-12-05,"Python;Deep Learning;TensorFlow",Participate in AI research and model development.
+JOB004,Backend Developer,SQLI,Paris,France,Software Engineering,Mid,en,Job,2026-12-07,"Python;Django;PostgreSQL;Docker",Develop and maintain backend applications.
+JOB005,Data Analyst,Marjane,Casablanca,Morocco,Data Analytics,Junior,fr,Job,2026-12-09,"SQL;Power BI;Excel;Python",Analyze business data and create dashboards.
+JOB006,Machine Learning Intern,Atos,Rabat,Morocco,Machine Learning,Internship,en,Internship,2026-12-11,"Python;Scikit-learn;NLP",Develop and evaluate machine learning models.
+JOB007,Cloud Engineer,Microsoft,Montreal,Canada,Cloud Computing,Senior,en,Job,2026-12-13,"Azure;Docker;Kubernetes;Linux",Manage cloud infrastructure and deployment.
+JOB008,Full Stack Developer,Webeuz,Casablanca,Morocco,Software Engineering,Junior,fr,Job,2026-12-15,"React;Django;JavaScript;PostgreSQL",Build and maintain full stack web applications.
+JOB009,BI Intern,Deloitte,Casablanca,Morocco,Business Intelligence,Internship,fr,Internship,2026-12-17,"Power BI;SQL;Excel",Assist in business intelligence reporting.
+JOB010,Big Data Engineer,Accenture,Rabat,Morocco,Data Engineering,Mid,en,Job,2026-12-19,"Spark;Kafka;Hadoop;Python",Design and optimize distributed data processing systems.
