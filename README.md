@@ -521,16 +521,35 @@ Ne pas supprimer les volumes Docker, les données Delta Lake ou les checkpoints 
 
 ## 23. Données de démonstration et reproductibilité
 
-Le dépôt doit permettre à une personne qui le récupère de comprendre quelles données sont nécessaires pour exécuter les traitements.
-
 Les jeux de données réels utilisés dans les expérimentations comprennent notamment les CV et les offres d'emploi décrits dans les sections précédentes. Les données contenant des informations personnelles ou soumises à des restrictions de licence ne doivent pas être publiées sans autorisation.
 
-Pour faciliter la reproduction du projet, le dépôt Git doit fournir au minimum l'une des deux solutions suivantes :
+Pour faciliter la découverte du projet et permettre une première lecture de la structure des offres, un petit jeu de données **synthétique** est proposé dans le dépôt :
 
-- un petit jeu de données d'exemple, anonymisé et redistribuable ;
-- ou un script de génération de données synthétiques, accompagné de ses instructions d'exécution.
+```text
+data/
+└── sample/
+    └── jobs_sample.csv
+```
 
-Les données volumineuses et les sorties calculées (fichiers Parquet, tables Delta, checkpoints, environnements virtuels, secrets et volumes Docker) ne doivent pas être ajoutées telles quelles au dépôt Git. Les chemins, formats et commandes du jeu de données de démonstration devront être renseignés lorsqu'il sera ajouté au dépôt.
+Ce fichier contient quelques offres fictives (sans données personnelles ni informations issues d'annonces réelles). Il sert d'exemple de documentation et de démonstration :
+
+```csv
+job_id,title,company,location,country,category,seniority,language,offer_type,posted_date,skills,description
+JOB001,Data Engineer,Atlas Tech,Casablanca,Morocco,Data Engineering,Junior,fr,Job,2026-01-15,"Python;SQL;Spark;Kafka","Développer des pipelines de données et traiter des flux avec Spark et Kafka."
+JOB002,Data Scientist,Digital Lab,Rabat,Morocco,Data Science,Junior,fr,Job,2026-01-18,"Python;Machine Learning;Pandas;Scikit-learn","Construire des modèles de machine learning et analyser des données."
+JOB003,Backend Developer,WebNova,Casablanca,Morocco,Software Engineering,Mid,fr,Job,2026-01-20,"Python;Django;PostgreSQL;REST API","Développer et maintenir des API backend avec Django et PostgreSQL."
+JOB004,AI Intern,FutureAI,Rabat,Morocco,Artificial Intelligence,Internship,fr,Internship,2026-01-22,"Python;NLP;Transformers","Participer à un projet de traitement automatique du langage naturel."
+JOB005,Data Analyst,North Analytics,Paris,France,Data Analytics,Junior,en,Job,2026-01-25,"SQL;Power BI;Excel;Python","Créer des tableaux de bord et analyser les indicateurs métier."
+JOB006,Cloud Engineer,CloudWorks,Montreal,Canada,Cloud Computing,Mid,en,Job,2026-01-28,"Docker;Kubernetes;AWS;Linux","Automatiser le déploiement et l'exploitation des services cloud."
+JOB007,Software Engineering Intern,CodeStart,Casablanca,Morocco,Software Engineering,Internship,fr,Internship,2026-02-01,"Java;Git;REST API;SQL","Contribuer au développement et aux tests d'une application web."
+JOB008,Machine Learning Engineer,AI Factory,Paris,France,Machine Learning,Senior,en,Job,2026-02-04,"Python;PyTorch;MLflow;Docker","Industrialiser des modèles de machine learning."
+JOB009,BI Analyst,Market Insights,Rabat,Morocco,Business Intelligence,Mid,fr,Job,2026-02-08,"SQL;Power BI;Data Modeling","Préparer des analyses et des rapports décisionnels."
+JOB010,DevOps Intern,OpsLab,Montreal,Canada,DevOps,Internship,en,Internship,2026-02-12,"Linux;Docker;CI/CD;Git","Aider à automatiser les pipelines d'intégration et de déploiement."
+```
+
+**Important :** cet exemple utilise un schéma simplifié de 12 colonnes pour illustrer le format CSV. Il ne prétend pas reproduire à l'identique le schéma complet de 22 colonnes de la table Silver du projet. Avant de l'utiliser comme entrée réelle des jobs Batch ou Streaming, il faut vérifier les colonnes attendues par le script d'ingestion et adapter le CSV en conséquence. Il ne remplace donc pas les datasets historiques utilisés pour les résultats expérimentaux (10 005 offres).
+
+Les données volumineuses et les sorties calculées (fichiers Parquet, tables Delta, checkpoints, environnements virtuels, secrets et volumes Docker) ne doivent pas être ajoutées telles quelles au dépôt Git. Les CV réels et toute donnée personnelle doivent rester exclus du dataset public, sauf autorisation explicite et conformité aux licences applicables.
 
 ## 24. État d'avancement complémentaire
 
