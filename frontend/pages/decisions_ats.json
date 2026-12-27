@@ -1,0 +1,26 @@
+[
+  {
+    "Date": "27/12/2026 16:01",
+    "Candidat": "Vaxelaire Raphael",
+    "Poste": "Assistant Administratif Freelance — Casablanca - Northvale Innovations GmbH",
+    "Entreprise": "Northvale Innovations GmbH",
+    "Score (%)": 20,
+    "Décision": "❌ Rejeté"
+  },
+  {
+    "Date": "27/12/2026 16:01",
+    "Candidat": "Vaxelaire Raphael",
+    "Poste": "Développeur Web et Mobile Débutant — Stage à Marrakech - Orchid Island Real Estate",
+    "Entreprise": "Orchid Island Real Estate",
+    "Score (%)": 43,
+    "Décision": "❌ Rejeté"
+  },
+  {
+    "Date": "27/12/2026 16:02",
+    "Candidat": "Hasna Elaoussi",
+    "Poste": "Stage Marketing Digital & SEO — Marrakech - Orchid Island Real Estate",
+    "Entreprise": "Orchid Island Real Estate",
+    "Score (%)": 100,
+    "Décision": "✅ Accepté"
+  }
+]

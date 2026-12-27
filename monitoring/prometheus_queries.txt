@@ -1,0 +1,80 @@
+nifi:{job="nifi"}
+Utilisation mémoire des containers:container_memory_working_set_bytes
+CPU des containers:rate(container_cpu_usage_seconds_total[5m])
+Kafka – messages:{job="kafka"}
+PostgreSQL – connexions:pg_stat_activity_count
+Airflow – métriques:{job="airflow-statsd"}
+
+pour acceder grafana:docker compose ps grafana                         
+WARN[0000] C:\Users\pc\Desktop\projetarchitecturedonnee\docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion 
+NAME      IMAGE                    COMMAND     SERVICE   CREATED      STATUS          PORTS
+grafana   grafana/grafana:11.6.0   "/run.sh"   grafana   2 days ago   Up 16 minutes   127.0.0.1:3005->3000/tcp
+(.venv) PS C:\Users\pc\Desktop\projetarchitecturedonnee> 
+
+
+docker ps: docker ps
+CONTAINER ID   IMAGE                                                   COMMAND                  CREATED        STATUS                    PORTS                                                             NAMES
+f7dfde6d68b1   smart-cv-airflow:2.9.0                                  "/usr/bin/dumb-init …"   46 hours ago   Up 16 minutes             8080/tcp                                                          airflow-scheduler
+91909696c57b   smart-cv-airflow:2.9.0                                  "/usr/bin/dumb-init …"   46 hours ago   Up 16 minutes             0.0.0.0:8081->8080/tcp, [::]:8081->8080/tcp                       airflow-webserver
+810175e9a470   postgres:14                                             "docker-entrypoint.s…"   47 hours ago   Up 16 minutes (healthy)   127.0.0.1:5433->5432/tcp                                          smart-cv-analytics-db
+fc6dc5a1077f   prom/statsd-exporter:v0.26.1                            "/bin/statsd_exporte…"   47 hours ago   Up 16 minutes (healthy)   9102/tcp, 9125/tcp, 9125/udp                                      statsd-exporter
+a47fae9b8e49   grafana/grafana:11.6.0                                  "/run.sh"                2 days ago     Up 16 minutes             127.0.0.1:3005->3000/tcp                                          grafana
+e00bbaf6ec67   prom/prometheus:v3.2.1                                  "/bin/prometheus --c…"   2 days ago     Up 16 minutes             127.0.0.1:9095->9090/tcp                                          prometheus
+837baec438e4   danielqsj/kafka-exporter:v1.7.0                         "/bin/kafka_exporter…"   2 days ago     Up 15 minutes             9308/tcp                                                          kafka-exporter
+efa578e5b326   quay.io/prometheuscommunity/postgres-exporter:v0.17.1   "/bin/postgres_expor…"   2 days ago     Up 16 minutes             9187/tcp                                                          postgres-exporter
+e4aa14d233a4   gcr.io/cadvisor/cadvisor:v0.49.1                        "/usr/bin/cadvisor -…"   2 days ago     Up 16 minutes (healthy)   8080/tcp                                                          cadvisor
+817a28be61cb   ghcr.io/mlflow/mlflow:v3.18.2                           "mlflow server --hos…"   6 days ago     Up 16 minutes             127.0.0.1:5001->5000/tcp                                          smart-cv-mlflow
+00b7f9c9bcb5   minio/minio:latest                                      "/usr/bin/docker-ent…"   12 days ago    Up 16 minutes             0.0.0.0:9000-9001->9000-9001/tcp, [::]:9000-9001->9000-9001/tcp   minio
+080437fad8c3   postgres:14                                             "docker-entrypoint.s…"   12 days ago    Up 16 minutes (healthy)   0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp                       postgres
+b1d2a12aeb85   apache/nifi:1.27.0                                      "../scripts/start.sh"    2 weeks ago    Up 16 minutes             0.0.0.0:8082->8080/tcp, [::]:8082->8080/tcp                       nifi
+5b793ac8f136   confluentinc/cp-zookeeper:7.5.0                         "/etc/confluent/dock…"   3 weeks ago    Up 16 minutes             0.0.0.0:2181->2181/tcp, [::]:2181->2181/tcp                       zookeeper
+8d245024afc7   confluentinc/cp-kafka:7.5.0                             "/etc/confluent/dock…"   3 weeks ago    Up 16 minutes             0.0.0.0:9092->9092/tcp, [::]:9092->9092/tcp                       kafka
+28292f2414f1   phpmyadmin:latest                                       "/docker-entrypoint.…"   9 months ago   Up 16 minutes             0.0.0.0:8080->80/tcp, [::]:8080->80/tcp                           phpmyadmin
+e15759fd8a39   mysql:latest                                            "docker-entrypoint.s…"   9 months ago   Up 16 minutes             0.0.0.0:3306->3306/tcp, [::]:3306->3306/tcp                       mysql
+(.venv) PS C:\Users\pc\Desktop\projetarchitecturedonnee> 
+
+
+
+pour acceder au prometheus:
+cd C:\Users\pc\Desktop\projetarchitecturedonnee
+(.venv) PS C:\Users\pc\Desktop\projetarchitecturedonnee> Get-Content .\monitoring\prometheus\prometheus.yml
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+
+  # PROMETHEUS
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # DOCKER CONTAINERS
+  - job_name: cadvisor
+    static_configs:
+      - targets: ["cadvisor:8080"]
+
+  # KAFKA
+  - job_name: kafka
+    static_configs:
+      - targets: ["kafka-exporter:9308"]
+
+  # POSTGRESQL
+  - job_name: postgres
+    static_configs:
+      - targets: ["postgres-exporter:9187"]
+
+  # AIRFLOW STATSD
+  - job_name: airflow-statsd
+    static_configs:
+      - targets: ["statsd-exporter:9102"]
+
+  # NIFI PROMETHEUS REPORTING TASK
+  - job_name: nifi
+    fallback_scrape_protocol: PrometheusText0.0.4
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["nifi:9092"]
+(.venv) PS C:\Users\pc\Desktop\projetarchitecturedonnee>                                                   
+                                                   
+                             

@@ -1,10 +1,10 @@
- backend :python ..\.venv\Scripts\Activate.ps1 \backend\manage.py runserver 127.0.0.1:8000 --noreload
-frontend:  python -m streamlit run .\frontend\pages\1_Analyser_mon_CV.py
+ backend :$env:PYTHONPATH = "C:\Users\pc\Desktop\Smart_CV_Analyzer" apres python .\backend\manage.py runserver 127.0.0.1:8000 --noreload
+frontend:  python -m streamlit run ...\.venv\Scripts\Activate.ps1\frontend\pages\1_Analyser_mon_CV.py
 app:python -m streamlit run .\frontend\app.py                     
 activé l env:  .\.venv\Scripts\Activate.ps1
 
 lien mlflow:http://localhost:5001/?utm_source=chatgpt.com#/experiments/2/runs/cb2161d733ff41a69dce0c8e7c1d03b8/artifacts
-
+pswd de cnx airflow avec postrgre (garfana):airfLAE455#@__ç=
 
  $env:PYTHONPATH = "$PWD\ml_package\src"
 (.venv) PS C:\Users\pc\Desktop\Smart_CV_Analyzer> $env:TESSDATA_PREFIX = "$PWD\tessdata"

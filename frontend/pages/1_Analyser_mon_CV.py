@@ -6,8 +6,8 @@ import streamlit as st
 
 from styles import apply_styles, sidebar_brand
 from services.auth import require_auth, logout_button
-from services.cv_advisor import show_offer_advice, show_adapted_cv
-
+from services.cv_advisor import show_offer_advice
+from services.cv_pro import show_adapted_cv
 st.set_page_config(page_title="Analyser mon CV | Smart CV", page_icon="📄", layout="wide")
 apply_styles()
 api = require_auth()
